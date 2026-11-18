@@ -152,7 +152,8 @@ const Oof = ({ domainID, userID }: OofProps) => {
       .catch(message => setOof({ ...oof, snackbar: message || 'Unknown error' }));
   }
 
-  const { tab, startTime, endTime, snackbar, internalReply, externalReply } = oof;
+  const { tab, state, startTime, endTime, snackbar, internalReply, externalReply } = oof;
+  const datesMissing = state === 2 && !(startTime?.isValid() && endTime?.isValid());
 
   const tfProps = (label: string, field: keyof OofState) => ({
     fullWidth: true,
@@ -164,6 +165,7 @@ const Oof = ({ domainID, userID }: OofProps) => {
   const datepickerProps = (label: string, field: keyof OofState) => ({
     ...tfProps(label, field),
     value: moment(oof[field]),
+    slotProps: { textField: { required: state === 2 } },
   });
 
   return (<>
@@ -253,7 +255,7 @@ const Oof = ({ domainID, userID }: OofProps) => {
         variant="contained"
         color="primary"
         onClick={handleSave}
-        disabled={!loaded || Boolean(startTime && moment(startTime).isAfter(endTime))}
+        disabled={!loaded || datesMissing || Boolean(state === 2 && startTime && moment(startTime).isAfter(endTime))}
       >
         {t('Save')}
       </Button>
