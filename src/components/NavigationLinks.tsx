@@ -130,6 +130,7 @@ const NavigationLinks = (props: NavigationLinksProps) => {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const { capabilities } = useAppSelector(state => state.auth);
+  const { publicFolderDomains } = useAppSelector(state => state.profile.Profile);
   const expandedDomain = useAppSelector(state => state.drawer.selectedDomain);
   const config = useAppSelector(state => state.config);
   const [state, setState] = useState({
@@ -318,12 +319,12 @@ const NavigationLinks = (props: NavigationLinksProps) => {
                           path="/groups"
                           Icon={Groups}
                         />
-                        <NestedListElement
+                        {(isOrgAdmin || isSysAdmin || publicFolderDomains.includes(ID)) && <NestedListElement
                           ID={ID}
                           label={"Public folders"}
                           path="/folders"
                           Icon={Topic}
-                        />
+                        />}
                       </List>
                     </Collapse>
                   </React.Fragment>

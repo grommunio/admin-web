@@ -22,6 +22,7 @@ export function fetchDomainData(params: URLParams) {
       const domainData = await domains(params);
       if(!params?.offset) dispatch({ type: DOMAIN_DATA_RECEIVED, data: domainData });
       else dispatch({ type: DOMAIN_NEXT_SET, data: domainData });
+      return domainData.data;
     } catch(err) {
       console.error(err);
       const message = (err as ApiError).message;

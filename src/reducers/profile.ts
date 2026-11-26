@@ -13,6 +13,7 @@ type ProfileState = {
     capabilities: string[];
     user: User;
     permittedOrgs: Org[];
+    publicFolderDomains: number[];
   }
 }
 
@@ -20,7 +21,8 @@ const defaultState: ProfileState = {
   Profile: {
     capabilities: [],
     user: {} as User,
-    permittedOrgs: []
+    permittedOrgs: [],
+    publicFolderDomains: [],
   },
 };
 
