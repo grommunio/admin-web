@@ -7,6 +7,7 @@ import TopBar from './TopBar';
 import { Domain } from '@/types/domains';
 import { makeStyles } from 'tss-react/mui';
 import { RoutesProps } from '@/types/misc';
+import { useAppSelector } from '@/store';
 
 
 const useStyles = makeStyles()(() => ({
@@ -28,13 +29,19 @@ export type LoadableMainViewProps = {
 
 export default function LoadableMainView(props: LoadableMainViewProps) {
   const { classes } = useStyles();
+  const { publicFolderDomains } = useAppSelector(state => state.profile.Profile);
   const { authenticated, capabilities, domains, routesProps } = props;
   return (
     <div className={classes.mainView}>
       {authenticated &&
         <Drawer domains={domains}/>}
       {authenticated && <TopBar />}
-      <AppRoutes domains={domains} routesProps={routesProps} capabilities={capabilities}/>
+      <AppRoutes
+        domains={domains}
+        routesProps={routesProps}
+        capabilities={capabilities}
+        publicFolderDomains={publicFolderDomains}
+      />
     </div>
   );
 }

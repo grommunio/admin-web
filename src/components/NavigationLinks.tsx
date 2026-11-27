@@ -319,7 +319,7 @@ const NavigationLinks = (props: NavigationLinksProps) => {
                           path="/groups"
                           Icon={Groups}
                         />
-                        {(isOrgAdmin || isSysAdmin || publicFolderDomains.includes(ID)) && <NestedListElement
+                        {(isOrgAdmin || isSysAdmin || publicFolderDomains.includes(ID) || publicFolderDomains.includes("*")) && <NestedListElement
                           ID={ID}
                           label={"Public folders"}
                           path="/folders"
