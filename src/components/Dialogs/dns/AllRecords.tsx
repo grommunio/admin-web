@@ -91,7 +91,17 @@ function AllRecords({ onClose, dnsCheck, domain }: DNSDialogProps) {
   const handleCopy = async () => setCopied(await copyToClipboard(records));
 
   return (
-    <Dialog open maxWidth="xl" fullWidth onClose={onClose}>
+    <Dialog
+      open
+      maxWidth="xl"
+      fullWidth
+      onClose={onClose}
+      slotProps={{
+        transition: {
+          onClose: () => setCopied(false)
+        }
+      }}
+    >
       <DialogTitle sx={{ display: "flex", justifyContent: "space-between" }}>
         {t("All DNS records")}
         <Button
