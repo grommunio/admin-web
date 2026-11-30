@@ -44,3 +44,8 @@ type DnsValueKeys<T> = {
 }[keyof T];
 
 export type DnsHealthDnsValueOnly = Pick<DnsCheck, DnsValueKeys<DnsCheck>>;
+
+export type DkimPublicKey = {
+  selector: string | null;
+  record: string;
+};

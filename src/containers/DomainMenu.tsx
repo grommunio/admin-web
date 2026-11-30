@@ -329,7 +329,6 @@ const DomainMenu = ({ domain }: DomainViewProps) => {
           </div>
           <Divider className={classes.divider}/>
           <div>
-            <Typography variant='h6'>{t('DNS Health')}</Typography>
             <DnsHealth setSnackbar={setSnackbar} domain={domain}/>
             <DNSLegend />
           </div>

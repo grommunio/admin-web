@@ -3,9 +3,9 @@
 
 import React, { useEffect, useState } from 'react';
 import { makeStyles } from 'tss-react/mui';
-import { Alert, Chip, CircularProgress, Portal, Snackbar } from '@mui/material';
+import { Alert, Button, Chip, CircularProgress, Portal, Snackbar, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { AlternateEmail, CallReceived, EventRepeat, Mail, OnDeviceTraining, Policy, Send, TravelExplore } from '@mui/icons-material';
+import { AlternateEmail, CallReceived, EventRepeat, Launch, Mail, OnDeviceTraining, Policy, Send, TravelExplore } from '@mui/icons-material';
 import { getChipColorFromScore } from '../utils';
 import { fetchDnsCheckData } from '../actions/domains';
 import { Domain } from '@/types/domains';
@@ -18,9 +18,14 @@ const dnsDialogs = import.meta.glob<{ default: React.ComponentType<DNSDialogProp
 
 const useStyles = makeStyles()(() => ({
   dnsChips: {
-    marginTop: 8,
     display: 'flex',
     flexWrap: 'wrap',
+  },
+  header: {
+    display: 'flex',
+    alignItems: 'center',
+    width: '100%',
+    marginBottom: 8,
   },
   chip: {
     color: 'black',
@@ -315,6 +320,19 @@ const DnsHealth = (props: DnsHealthProps) => {
 
   const { loading, InfoDialog, dnsCheck, error } = state;
   return <div className={classes.dnsChips}>
+    <div className={classes.header}>
+      <Typography variant='h6'>{t('DNS Health')}</Typography>
+      <Button
+        variant="outlined"
+        size="small"
+        startIcon={<Launch />}
+        onClick={asyncDialogImport('AllRecords')}
+        disabled={loading}
+        sx={{ ml: 2 }}
+      >
+        {t("Show all")}
+      </Button>
+    </div>
     <DNSChip
       title={t("external_ip_expl")}
       label={t("Reachability")}
