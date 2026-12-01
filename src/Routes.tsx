@@ -69,9 +69,10 @@ type AppRoutesProps = {
   routesProps: RoutesProps;
   domains: Domain[];
   capabilities: string[];
+  publicFolderDomains: Array<number | string>;
 }
 
-const AppRoutes = ({ routesProps, domains, capabilities }: AppRoutesProps) => (
+const AppRoutes = ({ routesProps, domains, capabilities, publicFolderDomains=[] }: AppRoutesProps) => (
   <Routes>
     <Route
       path="/"
@@ -286,20 +287,6 @@ const AppRoutes = ({ routesProps, domains, capabilities }: AppRoutesProps) => (
           props={routesProps}
           domain={domain}
         />} />, <Route
-        path={`/${domain.ID}/folders`}
-        key={domain.ID}
-        element={<AuthenticatedDomainRoute
-          component={AsyncFolders}
-          props={routesProps}
-          domain={domain}
-        />} />, <Route
-        path={`/${domain.ID}/folders/:folderID`}
-        key={domain.ID}
-        element={<AuthenticatedDomainRoute
-          domain={domain}
-          component={AsyncFolderDetails}
-          props={routesProps}
-        />} />, <Route
         path={`/${domain.ID}/ldap`}
         key={domain.ID}
         element={<AuthenticatedDomainRoute
@@ -320,6 +307,25 @@ const AppRoutes = ({ routesProps, domains, capabilities }: AppRoutesProps) => (
           component={AsyncGroupDetails}
           props={routesProps}
           domain={domain}
+        />} />);
+      return prev;
+    }, [])}
+    {(capabilities.includes(SYSTEM_ADMIN_READ) || capabilities.includes(ORG_ADMIN) || publicFolderDomains.includes("*") ?
+      domains : domains.filter(d => publicFolderDomains.includes(d.ID))).reduce((prev: ReactNode[], domain: Domain) => {
+      prev.push(<Route
+        path={`/${domain.ID}/folders`}
+        key={domain.ID}
+        element={<AuthenticatedDomainRoute
+          component={AsyncFolders}
+          props={routesProps}
+          domain={domain}
+        />} />, <Route
+        path={`/${domain.ID}/folders/:folderID`}
+        key={domain.ID}
+        element={<AuthenticatedDomainRoute
+          domain={domain}
+          component={AsyncFolderDetails}
+          props={routesProps}
         />} />);
       return prev;
     }, [])}

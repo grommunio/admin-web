@@ -105,6 +105,15 @@ const Domains = () => {
     handleScroll(domainList, count);
   };
 
+  const handleDomainDeleteError = (error: string) => {
+    handleDeleteError(error);
+    fetchTableData({
+      sort: orderBy + "," + order,
+      match: match || undefined,
+      limit: domainList.length,
+    }).catch((err) => err);
+  };
+
   const columns = [
     { label: "Domain", value: "domainname" },
     { label: "Address", value: "address" },
@@ -273,7 +282,7 @@ const Domains = () => {
       <DeleteDomain
         open={!!deleting}
         onSuccess={handleDeleteSuccess}
-        onError={handleDeleteError}
+        onError={handleDomainDeleteError}
         onClose={handleDeleteClose}
         item={deleting?.domainname}
         id={deleting?.ID}

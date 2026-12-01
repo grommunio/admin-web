@@ -170,7 +170,7 @@ export type DeleteOrphanedUsersParams = {
 }
 
 export type OofSettings = {
-  state: 0 | 1;
+  state: 0 | 1 | 2;
   externalAudience: 0 | 1 | 2;
   startTime?: string | null;
   endTime?: string | null;

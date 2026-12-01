@@ -316,6 +316,12 @@ export function dkimKeygen(domainId: number, settings: { type: string, mode: str
   }
 }
 
+export function dkimPublicKey(domainId: number) {
+  return async () => {
+    return await get('/domains/' + domainId + '/dkimPublicKey');
+  }
+}
+
 /*
   USERS
 */

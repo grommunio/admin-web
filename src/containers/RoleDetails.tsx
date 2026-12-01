@@ -14,6 +14,9 @@ import {
   MenuItem,
   IconButton,
   Theme,
+  Tooltip,
+  FormControlLabel,
+  Checkbox,
 } from '@mui/material';
 import { fetchAllUsers } from '../actions/users';
 import Add from '@mui/icons-material/AddCircle';
@@ -28,11 +31,11 @@ import ViewWrapper from '../components/ViewWrapper';
 import MagnitudeAutocomplete from '../components/MagnitudeAutocomplete';
 import { useNavigate } from 'react-router';
 import { useAppDispatch, useAppSelector } from '../store';
-import { Permission, UpdateRole } from '@/types/roles';
+import { Permission, RolePermission, UpdateRole } from '@/types/roles';
 import { ChangeEvent } from '@/types/common';
 import { User, USER_STATUS } from '../types/users';
 import { Org } from '@/types/orgs';
-import { Domain } from '@/types/domains';
+import { BaseDomain, Domain } from '@/types/domains';
 
 
 const useStyles = makeStyles()((theme: Theme) => ({
@@ -58,6 +61,7 @@ const useStyles = makeStyles()((theme: Theme) => ({
     marginLeft: 8,
     display: 'flex',
     alignItems: 'flex-end',
+    marginBottom: 8,
   },
   addButton: {
     marginTop: 8,
@@ -74,7 +78,10 @@ interface RoleState {
     permissions: {
       ID?: string | number;
       permission: Permission | "";
-      params: any; // The API is a catastrophy.
+      params: null | {
+        domain: Domain | Org;
+        publicFolders: boolean;
+      } | null; // The API is a catastrophy.
     }[];
   };
   snackbar: string;
@@ -114,16 +121,32 @@ const RoleDetails = () => {
 
   useEffect(() => {
     const inner = async () => {
-      await fetchDomains().catch(err => setState({ ...state, snackbar: err }));
       await fetchOrgs().catch(msg => setState({ ...state, snackbar: msg || 'Unknown error' }));
       await fetchPermissions().catch(err => setState({ ...state, snackbar: err }));
       await fetchUser().catch(err => setState({ ...state, snackbar: err }));
-      const role = await fetch(parseInt(getStringAfterLastSlash()));
-      setState({ ...state, role, loading: false });
+      await fetchDomains().catch(err => setState({ ...state, snackbar: err }));
     };
 
     inner();
   }, []);
+
+  useEffect(() => {
+    // Role depends on domains and orgs
+    (async () => {
+      const role = await fetch(parseInt(getStringAfterLastSlash()));
+      role.permissions = role.permissions.map((permission: RolePermission) => ({
+        ...permission,
+        params: typeof permission.params === "string" ? null : {
+          domain: permission.params.ID === "*" ? 
+            { ID: -1, domainname: 'All', displayname: '', name: "All" } :
+            (permission.permission === "OrgAdmin" ? Orgs : Domains)
+              .find((d: Org | BaseDomain) => permission.params !== "" && d.ID === permission.params.ID),
+          publicFolders: permission.params.publicFolders,
+        },
+      }))
+      setState({ ...state, role, loading: false });
+    })();
+  }, [Orgs, Domains])
 
   const handleRoleInput = (field: string) => (event: ChangeEvent) => {
     setState({
@@ -152,10 +175,16 @@ const RoleDetails = () => {
     edit({
       ...role,
       users: role.users.map(user => user.ID),
-      permissions: role.permissions.map(perm => ({
-        ...perm,
-        params: perm.params?.ID ? perm.params.ID : perm.params, // If params have not been edited, send the ID
-      })),
+      permissions: permissions.map(permission => {
+        const params = permission.params;
+        return {
+          permission: permission.permission as Permission,
+          params: params ? {
+            ID: (params.domain.ID === -1 ? "*" : params.domain.ID),
+            publicFolders: params.publicFolders,
+          } : "",
+        };
+      }),
     })
       .then(() => setState({ ...state, snackbar: 'Success!' }))
       .catch(message => setState({ ...state, snackbar: message || 'Unknown error' }));
@@ -165,8 +194,9 @@ const RoleDetails = () => {
     const copy = [...state.role.permissions];
     const input = event.target.value as Permission;
     copy[idx].permission = input;
-    copy[idx].ID = undefined;
-    copy[idx].params = '';
+    if(input.includes('SystemAdmin') || input === "DomainPurge" || input === "ResetPasswd") {
+      copy[idx].params = null;
+    }
     setState({
       ...state, 
       role: {
@@ -177,9 +207,29 @@ const RoleDetails = () => {
   }
 
   // Fix typing
-  const handleSetParams = (idx: number) => (_: unknown, newVal: Domain | Org) => {
+  const handleSetDomain = (idx: number) => (_: unknown, newVal: Domain | Org) => {
     const copy = [...state.role.permissions];
-    copy[idx].params = newVal;
+    copy[idx].params = {
+      publicFolders: true,
+      domain: newVal,
+    };
+    setState({
+      ...state, 
+      role: {
+        ...state.role,
+        permissions: copy,
+      },
+    });
+  }
+
+  const handleSetPublicFolders = (idx: number) => (e: ChangeEvent) => {
+    const copy = [...state.role.permissions];
+    // TS things
+    if (!copy[idx].params?.domain) return;
+    copy[idx].params = {
+      publicFolders: e.target.checked,
+      domain: copy[idx].params?.domain,
+    };
     setState({
       ...state, 
       role: {
@@ -191,7 +241,7 @@ const RoleDetails = () => {
 
   const handleNewRow = () => {
     const copy = [...state.role.permissions];
-    copy.push({ permission: '', params: '' });
+    copy.push({ permission: '', params: null });
     setState({
       ...state, 
       role: {
@@ -232,8 +282,8 @@ const RoleDetails = () => {
 
   const { loading, snackbar, role } = state;
   const { name, description, users, permissions } = role;
-  const domains = [{ ID: '*', domainname: 'All' }].concat(Domains);
-  const orgs = [{ ID: '*', name: 'All' }].concat(Orgs);
+  const orgs = [{ ID: -1, name: 'All'}].concat(Orgs);
+  const domains = [{ ID: -1, domainname: 'All', displayname: '' }].concat(Domains);
   const writable = context.includes(SYSTEM_ADMIN_WRITE);
   return (
     <ViewWrapper
@@ -297,36 +347,52 @@ const RoleDetails = () => {
                   </MenuItem>
                 ))}
               </TextField>
-              {permission.permission.includes('DomainAdmin') /*Read and Write*/ && <MagnitudeAutocomplete
-                value={permission.params}
-                getOptionLabel={(domainID) => domainID.domainname ||
-                    (domains || []).find(d => d.ID === domainID)?.domainname || ''}
-                filterAttribute={'domainname'}
-                onChange={handleSetParams(idx)}
-                className={classes.rowTextfield} 
-                options={domains || []}
-                label={t('Params')}
-                placeholder={t("Search domains") + "..."}
-                variant="standard"
-                fullWidth
-                autoSelect
-                isOptionEqualToValue={(option, value) => option.ID === value.ID}
-              />}
-              {permission.permission === ORG_ADMIN && <MagnitudeAutocomplete
-                value={permission.params}
-                getOptionLabel={(org) => org.name ||
-                    (orgs || []).find(o => o.ID === org)?.name || ''} // Because only ID is received
-                filterAttribute={'name'}
-                onChange={handleSetParams(idx)}
-                className={classes.rowTextfield} 
-                options={orgs || []}
-                label={t('Params')}
-                placeholder={t("Search organizations") + "..."}
-                variant="standard"
-                fullWidth
-                autoSelect
-                isOptionEqualToValue={(option, value) => option.ID === value.ID}
-              />}
+              {permission.permission.includes('DomainAdmin') /*Read and Write*/ && 
+                <MagnitudeAutocomplete<BaseDomain>
+                  value={permission.params?.domain as BaseDomain || ""}
+                  filterAttribute={'domainname'}
+                  onChange={handleSetDomain(idx)}
+                  className={classes.rowTextfield} 
+                  options={domains || []}
+                  label={t('Params')}
+                  placeholder={t('Search domains') + "..."}
+                  variant="standard"
+                  autoSelect
+                  fullWidth
+                  isOptionEqualToValue={(option, value) => option.ID === value.ID}
+                />}
+              {permission.permission.includes('DomainAdmin') /*Read and Write*/ && 
+              <Tooltip title={t("Give domain admin permissions to manage public folders of this domain")}>
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      value={permission.params?.publicFolders || false}
+                      checked={permission.params?.publicFolders || false}
+                      onChange={handleSetPublicFolders(idx)}
+                      color="primary"
+                    />
+                  }
+                  sx={{
+                    textWrap: "nowrap",
+                  }}
+                  label={t('Public folders')}
+                />
+              </Tooltip>
+              }
+              {permission.permission === ORG_ADMIN /*Read and Write*/ && 
+                <MagnitudeAutocomplete
+                  value={permission.params?.domain as Org}
+                  filterAttribute={'name'}
+                  onChange={handleSetDomain(idx)}
+                  className={classes.rowTextfield} 
+                  options={orgs || []}
+                  label={t('Params')}
+                  placeholder={t('Search organizations') + "..."}
+                  variant="standard"
+                  autoSelect
+                  fullWidth
+                  isOptionEqualToValue={(option, value) => option.ID === value.ID}
+                />}
               <IconButton size="small" onClick={removeRow(idx)}>
                 <Delete fontSize="small" color="error" />
               </IconButton>

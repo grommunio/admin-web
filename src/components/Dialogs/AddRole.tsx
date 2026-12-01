@@ -5,7 +5,10 @@ import React, { useEffect, useState } from 'react';
 import { makeStyles } from 'tss-react/mui';
 import { Dialog, DialogTitle, DialogContent, FormControl, TextField,
   MenuItem, Button, DialogActions, CircularProgress, Grid, IconButton,
-  Theme, 
+  Theme,
+  FormControlLabel,
+  Checkbox,
+  Tooltip, 
 } from '@mui/material';
 import Delete from '@mui/icons-material/Close';
 import Add from '@mui/icons-material/AddCircle';
@@ -42,6 +45,7 @@ const useStyles = makeStyles()((theme: Theme) => ({
     marginLeft: 8,
     display: 'flex',
     alignItems: 'flex-end',
+    marginBottom: 8,
   },
   addButton: {
     marginTop: 8,
@@ -59,7 +63,13 @@ type AddRoleProps = {
 interface AddRoleState {
   name: string;
   description: string;
-  permissions: { permission: string; params: Domain | Org | null }[];
+  permissions: {
+    permission: Permission;
+    params: {
+      domain: Domain | Org;
+      publicFolders: boolean;
+    } | null;
+  }[];
   users: User[];
 }
 
@@ -75,7 +85,10 @@ const AddRole = (props: AddRoleProps) => {
   const [role, setRole] = useState<AddRoleState>({
     name: '',
     description: '',
-    permissions: [{ permission: '', params: null }],
+    permissions: [{
+      permission: '',
+      params: null,
+    }],
     users: [],
   });
   const [loading, setLoading] = useState(false);
@@ -108,7 +121,10 @@ const AddRole = (props: AddRoleProps) => {
         const params = permission.params;
         return {
           permission: permission.permission as Permission,
-          params: params ? (params.ID === -1 ? "*" : params.ID): "",
+          params: params ? {
+            ID: (params.domain.ID === -1 ? "*" : params.domain.ID),
+            publicFolders: params.publicFolders,
+          } : "",
         };
       }),
     }))
@@ -137,17 +153,31 @@ const AddRole = (props: AddRoleProps) => {
 
   const handleSelectPermission = (idx: number) => (event: ChangeEvent) => {
     const copy = [...role.permissions];
-    const input = event.target.value;
+    const input = event.target.value as Permission;
     copy[idx].permission = input;
-    if(input === 'SystemAdmin') {
+    if(input.includes('SystemAdmin') || input === "DomainPurge" || input === "ResetPasswd") {
       copy[idx].params = null;
     }
     setRole({ ...role, permissions: copy });
   }
 
-  const handleSetParams = (idx: number) => (_: unknown, newVal: Domain | Org) => {
+  const handleSetDomain = (idx: number) => (_: unknown, newVal: Domain | Org) => {
     const copy = [...role.permissions];
-    copy[idx].params = newVal;
+    copy[idx].params = {
+      publicFolders: true,
+      domain: newVal,
+    };
+    setRole({ ...role, permissions: copy });
+  }
+
+  const handleSetPublicFolders = (idx: number) => (e: ChangeEvent) => {
+    const copy = [...role.permissions];
+    // TS things
+    if (!copy[idx].params?.domain) return;
+    copy[idx].params = {
+      publicFolders: e.target.checked,
+      domain: copy[idx].params?.domain,
+    };
     setRole({ ...role, permissions: copy });
   }
 
@@ -228,9 +258,9 @@ const AddRole = (props: AddRoleProps) => {
               </TextField>
               {permission.permission.includes('DomainAdmin') /*Read and Write*/ && 
                 <MagnitudeAutocomplete<BaseDomain>
-                  value={permission.params as BaseDomain}
+                  value={permission.params?.domain as BaseDomain || ""}
                   filterAttribute={'domainname'}
-                  onChange={handleSetParams(idx)}
+                  onChange={handleSetDomain(idx)}
                   className={classes.rowTextfield} 
                   options={domains || []}
                   label={t('Params')}
@@ -240,11 +270,29 @@ const AddRole = (props: AddRoleProps) => {
                   fullWidth
                   isOptionEqualToValue={(option, value) => option.ID === value.ID}
                 />}
+              {permission.permission.includes('DomainAdmin') /*Read and Write*/ && 
+              <Tooltip title={t("Give domain admin permissions to manage public folders of this domain")}>
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      value={permission.params?.publicFolders || false}
+                      checked={permission.params?.publicFolders || false}
+                      onChange={handleSetPublicFolders(idx)}
+                      color="primary"
+                    />
+                  }
+                  sx={{
+                    textWrap: "nowrap",
+                  }}
+                  label={t('Public folders')}
+                />
+              </Tooltip>
+              }
               {permission.permission === ORG_ADMIN /*Read and Write*/ && 
                 <MagnitudeAutocomplete
-                  value={permission.params as Org}
+                  value={permission.params?.domain as Org}
                   filterAttribute={'name'}
-                  onChange={handleSetParams(idx)}
+                  onChange={handleSetDomain(idx)}
                   className={classes.rowTextfield} 
                   options={orgs || []}
                   label={t('Params')}

@@ -9,9 +9,14 @@ export type Permission = "" |
   "OrgAdmin" |
   "DomainPurge";
 
+export type RolePermissionParams = "" | {
+  ID: string | number;
+  publicFolders?: boolean;
+}
+
 export type RolePermission = {
   ID: number;
-  params: string | number;
+  params: RolePermissionParams;
   permission: Permission;
 }
 
@@ -31,10 +36,13 @@ export type NewRole = {
   name: string;
   description: string;
   users: number[];
-  permissions: { permission: Permission, params: string | number }[];
+  permissions: {
+    permission: Permission,
+    params: RolePermissionParams
+  }[];
 }
 export type UpdateRole = BaseRole & {
   description: string;
-  permissions: any[]; // API is terrible
+  permissions: Omit<RolePermission, 'ID'>[];
   users: number[];
 };
