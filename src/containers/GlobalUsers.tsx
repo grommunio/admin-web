@@ -14,7 +14,8 @@ import { Paper, Table, TableHead, TableRow, TableCell,
   FormControlLabel,
   Checkbox,
   useMediaQuery,
-  Theme} from '@mui/material';
+  Theme,
+  Tooltip} from '@mui/material';
 import IconButton from '@mui/material/IconButton';
 import Delete from '@mui/icons-material/Delete';
 import { fetchAllUsers } from '../actions/users';
@@ -25,7 +26,7 @@ import TableViewContainer from '../components/TableViewContainer';
 import AddGlobalUser from '../components/Dialogs/AddGlobalUser';
 import SearchTextfield from '../components/SearchTextfield';
 import { generatePropFilterString, getUserTypeString, setDateTimeString } from '../utils';
-import { AccountCircle, Groups } from '@mui/icons-material';
+import { AccountCircle, CheckCircleOutlineOutlined, Groups, WarningAmber } from '@mui/icons-material';
 import TableActionGrid from '../components/TableActionGrid';
 import { setFilterState } from '../actions/globalUsers';
 import { useAppDispatch, useAppSelector } from '../store';
@@ -286,7 +287,21 @@ const GlobalUsers = () => {
                       {obj.status === USER_STATUS.DEACTIVATED && ` (${t("Deactivated")})`}
                     </TableCell>
                     <TableCell>{properties.displayname}</TableCell>
-                    <TableCell>{obj.ldapID || ''}</TableCell>
+                    <TableCell>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        {obj.ldapID && obj.ldapSyncState === 2 &&
+                          <Tooltip placement='left' title={t("Failed to sync user during the previous LDAP sync")}>
+                            <WarningAmber fontSize='small' color='warning'/>
+                          </Tooltip>
+                        }
+                        {obj.ldapID && obj.ldapSyncState === 1 &&
+                          <Tooltip placement='left' title={t("Successfully synced during the previous LDAP sync")}>
+                            <CheckCircleOutlineOutlined fontSize='small' color='success'/>
+                          </Tooltip>
+                        }
+                        {obj.ldapID || ''}
+                      </div>
+                    </TableCell>
                     <TableCell>{setDateTimeString(properties.creationtime)}</TableCell>
                     <TableCell align="right">
                       {writable && <IconButton onClick={handleDelete(obj)} size="small">

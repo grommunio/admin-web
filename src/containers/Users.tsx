@@ -24,7 +24,7 @@ import TableViewContainer from '../components/TableViewContainer';
 import TaskCreated from '../components/Dialogs/TaskCreated';
 import SearchTextfield from '../components/SearchTextfield';
 import { generatePropFilterString, getUserTypeString, setDateTimeString } from '../utils';
-import { AccountCircle, Groups } from '@mui/icons-material';
+import { AccountCircle, CheckCircleOutlineOutlined, Groups, WarningAmber } from '@mui/icons-material';
 import TableActionGrid from '../components/TableActionGrid';
 import { useNavigate } from 'react-router';
 import { useAppDispatch, useAppSelector } from '../store';
@@ -403,7 +403,21 @@ const Users = ({ domain }: DomainViewProps) => {
                       {obj.status === USER_STATUS.DEACTIVATED && ` (${t("Deactivated")})`}
                     </TableCell>
                     <TableCell>{properties.displayname}</TableCell>
-                    <TableCell>{obj.ldapID || ''}</TableCell>
+                    <TableCell>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        {obj.ldapID && obj.ldapSyncState === 2 &&
+                          <Tooltip placement='left' title={t("Failed to sync user during the previous LDAP sync")}>
+                            <WarningAmber fontSize='small' color='warning'/>
+                          </Tooltip>
+                        }
+                        {obj.ldapID && obj.ldapSyncState === 1 &&
+                          <Tooltip placement='left' title={t("Successfully synced during the previous LDAP sync")}>
+                            <CheckCircleOutlineOutlined fontSize='small' color='success'/>
+                          </Tooltip>
+                        }
+                        {obj.ldapID || ''}
+                      </div>
+                    </TableCell>
                     <TableCell>
                       {properties.storagequotalimit && properties.storagequotalimit >= 0 ?
                         getMaxSizeFormatting(properties.storagequotalimit) : "0 MB"}

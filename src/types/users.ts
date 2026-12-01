@@ -96,6 +96,7 @@ export type User = BaseUser & {
   homeserver: number | null;
   lang: string;
   ldapID: string | null;
+  ldapSyncState: number;
   orgID: number;
   pop3_imap: boolean;
   privArchive: boolean;
@@ -114,7 +115,7 @@ export type User = BaseUser & {
   defaultPolicy: Partial<SyncPolicy>;
 };
 
-export type UserListItem = Pick<User, 'ID' | 'domainID' | 'ldapID' | 'properties' | 'status' | 'username'>
+export type UserListItem = Pick<User, 'ID' | 'domainID' | 'ldapID' | 'properties' | 'status' | 'username' | 'ldapSyncState'>
 
 export type NewUser = Pick<User,
   'chat' |
