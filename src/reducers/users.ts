@@ -31,7 +31,7 @@ const defaultState: UsersState = {
 
   match: "",
   showDeactivated: false,
-  mode: 0,
+  mode: -1,
   type: USER_TYPE.ALL,
 };
 

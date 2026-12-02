@@ -388,6 +388,22 @@ export function getUserTypeString(type?: number): string {
 }
 
 /**
+ * Converts user mode enum value to human-readable representation
+ */
+export function getUserModeString(type?: number): string {
+  if(type == null) return "Unknown";
+  return {
+    [USER_STATUS.NORMAL]: "User",
+    [USER_STATUS.ADMIN]: "Admin",
+    [USER_STATUS.CONTACT]: "Contact",
+    [USER_STATUS.DEACTIVATED]: "Deactivates",
+    [USER_STATUS.DELETED]: "Deleted",
+    [USER_STATUS.SHARED]: "Shared",
+    1073741824: "Shared", // Deprecated
+  }[type] || "Unknown";
+}
+
+/**
  * Converts task state enum value to human-readable representation
  */
 export function getTaskState(state: number): string {

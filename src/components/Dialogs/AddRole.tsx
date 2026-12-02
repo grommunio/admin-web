@@ -21,7 +21,7 @@ import { ORG_ADMIN } from '../../constants';
 import MagnitudeAutocomplete from '../MagnitudeAutocomplete';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { NewRole, Permission } from '@/types/roles';
-import { User } from '@/types/users';
+import { User, USER_STATUS } from '@/types/users';
 import { ChangeEvent } from '@/types/common';
 import { BaseDomain, Domain } from '@/types/domains';
 import { Org } from '@/types/orgs';
@@ -97,7 +97,7 @@ const AddRole = (props: AddRoleProps) => {
     dispatch(fetchPermissionsData()).catch(err => Promise.reject(err));
     dispatch(fetchDomainData({ limit: 1000000, level: 0, sort: 'domainname,asc' }))
       .catch(err => Promise.reject(err));
-    dispatch(fetchAllUsers({ sort: 'username,asc', limit: 1000000, status: 0 }))
+    dispatch(fetchAllUsers({ sort: 'username,asc', limit: 1000000, status: [USER_STATUS.NORMAL, USER_STATUS.ADMIN] }))
       .catch(err => Promise.reject(err));
     dispatch(fetchOrgsData({ sort: 'name,asc', limit: 1000000, level: 0 }))
       .catch(err => Promise.reject(err));

@@ -9,6 +9,7 @@ import { SyncPolicy } from "./sync";
 export enum USER_STATUS {
   NORMAL = 0,
   DEACTIVATED = 1,
+  ADMIN = 2,
   DELETED = 3,
   SHARED = 4,
   CONTACT = 5,
