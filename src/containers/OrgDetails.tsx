@@ -31,6 +31,7 @@ import { UpdateOrg } from '@/types/orgs';
 import { ChangeEvent } from '@/types/common';
 import { BaseDomain, Domain } from '@/types/domains';
 import OrgLdap from '../components/OrgLdap';
+import MailboxSettings from '../components/license/MailboxSettings';
 
 
 const useStyles = makeStyles()((theme: Theme) => ({
@@ -245,6 +246,10 @@ const OrgDetails = () => {
           {t('Save')}
         </Button>
       </Paper>
+      {ID !== -1 && <MailboxSettings
+        orgID={ID}
+        setSnackbar={(snackbar: string) => setState(prev => ({ ...prev, snackbar }))}
+      />}
       <FormControlLabel
         className={classes.ldapSwitch}
         control={

@@ -14,7 +14,8 @@ import { Paper, Table, TableHead, TableRow, TableCell,
   FormControlLabel,
   Checkbox,
   useMediaQuery,
-  Theme} from '@mui/material';
+  Theme,
+  Tooltip} from '@mui/material';
 import IconButton from '@mui/material/IconButton';
 import Delete from '@mui/icons-material/Delete';
 import { fetchAllUsers } from '../actions/users';
@@ -24,8 +25,8 @@ import { SYSTEM_ADMIN_WRITE, userTypes } from '../constants';
 import TableViewContainer from '../components/TableViewContainer';
 import AddGlobalUser from '../components/Dialogs/AddGlobalUser';
 import SearchTextfield from '../components/SearchTextfield';
-import { generatePropFilterString, getUserTypeString, setDateTimeString } from '../utils';
-import { AccountCircle, Groups } from '@mui/icons-material';
+import { generatePropFilterString, getUserModeString, getUserTypeString, setDateTimeString } from '../utils';
+import { AccountCircle, CheckCircleOutlineOutlined, Groups, WarningAmber } from '@mui/icons-material';
 import TableActionGrid from '../components/TableActionGrid';
 import { setFilterState } from '../actions/globalUsers';
 import { useAppDispatch, useAppSelector } from '../store';
@@ -70,6 +71,7 @@ const useStyles = makeStyles()((theme: Theme) => ({
 
 const columns = [
   { label: 'Username', value: 'username', sortable: true },
+  { label: 'Mode', value: 'mode', sortable: true },
   { label: 'Type', value: 'displaytypeex', sortable: true },
   { label: 'Display name', value: 'displayname', sortable: true },
   { label: 'LDAP ID', value: 'ldapID', sortable: false },
@@ -108,14 +110,13 @@ const GlobalUsers = () => {
     handleEdit,
   } = table;
 
-  const getUserStatuses = () => {
+  const getUserStatuses = (): number[] => {
     const statuses = [];
     if(showDeactivated) statuses.push(USER_STATUS.DEACTIVATED);
-    if(mode === USER_STATUS.NORMAL) {
-      statuses.push(USER_STATUS.NORMAL, USER_STATUS.SHARED);
+    if (mode != -1) {
+      statuses.push(mode);
     }
-    else if(mode === USER_STATUS.SHARED) statuses.push(USER_STATUS.SHARED);
-    else statuses.push(USER_STATUS.NORMAL);
+    else statuses.push(USER_STATUS.NORMAL, USER_STATUS.SHARED, USER_STATUS.ADMIN);
     return statuses;
   }
 
@@ -217,9 +218,10 @@ const GlobalUsers = () => {
           size='small'
           sx={{ width: 100, mr: 1 }}
         >
-          <MenuItem value={0}>All</MenuItem>
-          <MenuItem value={1}>Normal</MenuItem>
-          <MenuItem value={4}>Shared</MenuItem>
+          <MenuItem value={-1}>All</MenuItem>
+          <MenuItem value={USER_STATUS.NORMAL}>Normal</MenuItem>
+          <MenuItem value={USER_STATUS.ADMIN}>Admin</MenuItem>
+          <MenuItem value={USER_STATUS.SHARED}>Shared</MenuItem>
         </TextField>
         <TextField
           label="Type"
@@ -281,12 +283,29 @@ const GlobalUsers = () => {
                       </div>
                     </TableCell>
                     <TableCell>
+                      {t(getUserModeString(obj.status))}
+                    </TableCell>
+                    <TableCell>
                       {t(getUserTypeString(properties.displaytypeex))}
                       {obj.status === USER_STATUS.SHARED && ` (${t("Shared")})`}
                       {obj.status === USER_STATUS.DEACTIVATED && ` (${t("Deactivated")})`}
                     </TableCell>
                     <TableCell>{properties.displayname}</TableCell>
-                    <TableCell>{obj.ldapID || ''}</TableCell>
+                    <TableCell>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        {obj.ldapID && obj.ldapSyncState === 2 &&
+                          <Tooltip placement='left' title={t("Failed to sync user during the previous LDAP sync")}>
+                            <WarningAmber fontSize='small' color='warning'/>
+                          </Tooltip>
+                        }
+                        {obj.ldapID && obj.ldapSyncState === 1 &&
+                          <Tooltip placement='left' title={t("Successfully synced during the previous LDAP sync")}>
+                            <CheckCircleOutlineOutlined fontSize='small' color='success'/>
+                          </Tooltip>
+                        }
+                        {obj.ldapID || ''}
+                      </div>
+                    </TableCell>
                     <TableCell>{setDateTimeString(properties.creationtime)}</TableCell>
                     <TableCell align="right">
                       {writable && <IconButton onClick={handleDelete(obj)} size="small">

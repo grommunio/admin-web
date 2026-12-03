@@ -37,6 +37,7 @@ const AsyncContacts = makeLoadableComponent(() => import("./containers/Contacts"
 const AsyncContactDetails = makeLoadableComponent(() => import("./containers/ContactDetails"));
 const AsyncLdap = makeLoadableComponent(() => import("./containers/Ldap"));
 const AsyncOrgLdap = makeLoadableComponent(() => import("./containers/OrgLdap"));
+const AsyncOrgSettings = makeLoadableComponent(() => import("./containers/OrgSettings"));
 const AsyncLdapConfig = makeLoadableComponent(() => import("./containers/LdapConfig"));
 const AsyncFolders = makeLoadableComponent(() => import("./containers/Folders"));
 const AsyncFolderDetails = makeLoadableComponent(() => import("./containers/FolderDetails"));
@@ -157,6 +158,13 @@ const AppRoutes = ({ routesProps, domains, capabilities, publicFolderDomains=[] 
       path="/orgLdap"
       element={<AuthenticatedRoute
         component={AsyncOrgLdap}
+        props={routesProps}
+      />}
+    />}
+    {capabilities.includes(ORG_ADMIN) && <Route
+      path="/orgSettings"
+      element={<AuthenticatedRoute
+        component={AsyncOrgSettings}
         props={routesProps}
       />}
     />}

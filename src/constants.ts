@@ -35,6 +35,7 @@ export const DEFAULT_FETCH_LIMIT = 50;
 
 export const selectableUserStatuses = [
   { name: 'Normal', ID: USER_STATUS.NORMAL },
+  { name: 'Admin', ID: USER_STATUS.ADMIN },
   { name: 'Deactivated', ID: USER_STATUS.DEACTIVATED },
   { name: 'Shared', ID: USER_STATUS.SHARED },
 ];

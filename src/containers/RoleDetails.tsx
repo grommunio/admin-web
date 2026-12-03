@@ -113,7 +113,7 @@ const RoleDetails = () => {
   const navigate = useNavigate();
 
   const edit = async (role: UpdateRole) => await dispatch(editRoleData(role));
-  const fetchUser = async () => await dispatch(fetchAllUsers({ sort: 'username,asc', limit: 1000000, status: USER_STATUS.NORMAL }));
+  const fetchUser = async () => await dispatch(fetchAllUsers({ sort: 'username,asc', limit: 1000000, status: [USER_STATUS.NORMAL, USER_STATUS.ADMIN] }));
   const fetchDomains = async () => await dispatch(fetchDomainData({ limit: 1000000, level: 0, sort: 'domainname,asc'}));
   const fetchPermissions = async () => await dispatch(fetchPermissionsData());
   const fetchOrgs = async () => await dispatch(fetchOrgsData({ sort: 'name,asc', limit: 1000000, level: 0 }));

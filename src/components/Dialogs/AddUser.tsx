@@ -26,6 +26,7 @@ import { Server } from '@/types/servers';
 import { USER_TYPE, USER_STATUS, UserProperties } from '../../types/users';
 import { ChangeEvent } from '@/types/common';
 import { Lang } from '@/types/misc';
+import { usePasswordPolicy } from '../../hooks/usePasswordPolicy';
 
 
 const useStyles = makeStyles()((theme: Theme) => ({
@@ -84,6 +85,9 @@ const AddUser = (props: AddUserProps) => {
     chatAvailable: false,
     chat: false,
   });
+  const { username, loading, properties, password, repeatPw,
+    status, homeserver, lang, chat, chatAvailable } = state;
+  const { valid: passwordValid, violations: passwordViolations } = usePasswordPolicy(password, domain.orgID);
   const [langs, setLangs] = useState([]);
   const config = useAppSelector((state) => state.config);
   const { Servers } = useAppSelector(state => state.servers);
@@ -226,11 +230,9 @@ const AddUser = (props: AddUserProps) => {
     });
   }
 
-  const { username, loading, properties, password, repeatPw,
-    status, homeserver, lang, chat, chatAvailable } = state;
   const { displayname, givenname, surname, displaytypeex } = properties;
   const addDisabled = usernameError || !username || loading || 
-      ((password !== repeatPw || (password.length < 6 && !config.devMode)) && status !== USER_STATUS.SHARED);
+      ((password !== repeatPw || (!passwordValid && !config.devMode)) && status !== USER_STATUS.SHARED);
   return (
     (<Dialog
       onClose={onClose}
@@ -282,7 +284,7 @@ const AddUser = (props: AddUserProps) => {
             className={classes.input}
             type="password"
             required
-            helperText={(password && password.length < 6) ? t('Password must be at least 6 characters long') : ''}
+            helperText={passwordViolations.map(v => <span key={v} style={{ display: 'block' }}>{v}</span>)}
             autoComplete="new-password"
             slotProps={{
               formHelperText: {
