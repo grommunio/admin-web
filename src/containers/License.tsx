@@ -12,13 +12,14 @@ import {
 import { useTranslation } from 'react-i18next';
 import TableViewContainer from '../components/TableViewContainer';
 import { fetchDomainData } from '../actions/domains';
-import { DesignServices, Update } from '@mui/icons-material';
+import { DesignServices, ManageAccounts, Update } from '@mui/icons-material';
 import { fetchUserCount } from '../actions/users';
 import moment from 'moment'
 import LicenseIcon from '../components/LicenseIcon';
 import LicenseTab from '../components/license/LicenseTab';
 import Design from '../components/license/Design';
 import Updater from '../components/license/Updater';
+import MailboxSettings from '../components/license/MailboxSettings';
 import { useAppDispatch, useAppSelector } from '../store';
 import { Domain } from '@/types/domains';
 
@@ -107,10 +108,12 @@ const License = () => {
           disabled={tabsDisabled}
         />
         <IconTab label={t("Updates")} icon={<Update />}/>
+        <IconTab label={t("Mailbox settings")} icon={<ManageAccounts />}/>
       </Tabs>
       {tab === 0 && <LicenseTab counts={counts} setSnackbar={setSnackbar}/>}
       {tab === 1 && <Design />}
       {tab === 2 && <Updater setSnackbar={setSnackbar} setTabsDisabled={setTabsDisabled}/>}
+      {tab === 3 && <MailboxSettings setSnackbar={setSnackbar}/>}
       <div className={classes.about}>
         <Typography variant="caption">
           grommunio is Copyright © 2020-{moment().year()}. All rights reserved.

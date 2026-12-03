@@ -8,6 +8,7 @@ import { NewGroup, UpdateGroup } from './types/groups';
 import { CheckLdapUsersParams, FetchLdapParams, ImportLdapParams, LdapConfigData, LdapDumpParams, SyncLdapParams } from './types/ldap';
 import { LogURLParams } from './types/logs';
 import { NewOrg, UpdateOrg } from './types/orgs';
+import { PasswordPolicy } from './types/passwordPolicy';
 import { NewRole, UpdateRole } from './types/roles';
 import { NewServer, ServerPolicy, UpdateServer } from './types/servers';
 import { FetchSyncParams, RemoteWipeParams } from './types/sync';
@@ -603,6 +604,36 @@ export function authmgr() {
 
 export async function setAuthmgr(config: { authBackendSelection: string }) {
   return await put('/system/mconf/authmgr', config);
+}
+
+/* PASSWORD POLICY */
+
+export function passwordPolicy() {
+  return async () => await get('/system/mconf/passwordPolicy');
+}
+
+export function setPasswordPolicy(policy: PasswordPolicy) {
+  return async () => await put('/system/mconf/passwordPolicy', policy);
+}
+
+export function deletePasswordPolicy() {
+  return async () => await yeet('/system/mconf/passwordPolicy');
+}
+
+export function orgPasswordPolicy(orgID: number) {
+  return async () => await get(`/system/orgs/${orgID}/passwordPolicy`);
+}
+
+export function setOrgPasswordPolicy(orgID: number, policy: PasswordPolicy) {
+  return async () => await put(`/system/orgs/${orgID}/passwordPolicy`, policy);
+}
+
+export function deleteOrgPasswordPolicy(orgID: number) {
+  return async () => await yeet(`/system/orgs/${orgID}/passwordPolicy`);
+}
+
+export function effectiveOrgPasswordPolicy(orgID: number) {
+  return async () => await get(`/system/passwordPolicy/effective?orgID=${orgID}`);
 }
 
 /* ORG LDAP */

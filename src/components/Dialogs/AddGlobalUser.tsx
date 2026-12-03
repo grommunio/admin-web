@@ -24,6 +24,7 @@ import { NewUser, USER_TYPE, USER_STATUS, UserProperties } from '../../types/use
 import { ChangeEvent } from '@/types/common';
 import { Domain } from '@/types/domains';
 import { Lang } from '@/types/misc';
+import { usePasswordPolicy } from '../../hooks/usePasswordPolicy';
 
 
 const useStyles = makeStyles()((theme: Theme) => ({
@@ -225,7 +226,7 @@ const AddGlobalUser = (props: AddGlobalUserProps) => {
     if(username && domain) debounceFetch({ email: encodeURIComponent(username + '@' + domain?.domainname) });
     setState({
       ...state,
-      domain,
+      domain: domainDetails,
       chatAvailable: domainDetails.chat || false,
       chat: chat && domainDetails.chat,
     });
@@ -241,8 +242,9 @@ const AddGlobalUser = (props: AddGlobalUserProps) => {
   const { username, loading, properties, password, repeatPw,
     domain, status, homeserver, lang, chat, chatAvailable } = state;
   const { displayname, givenname, surname, displaytypeex } = properties;
+  const { valid: passwordValid, violations: passwordViolations } = usePasswordPolicy(password, domain?.orgID);
   const addDisabled = !domain || usernameError || !username || loading ||
-      ((password !== repeatPw || (password.length < 6 && !config.devMode)) && status !== USER_STATUS.SHARED);
+      ((password !== repeatPw || (!passwordValid && !config.devMode)) && status !== USER_STATUS.SHARED);
     
   return (
     <Dialog
@@ -270,6 +272,7 @@ const AddGlobalUser = (props: AddGlobalUserProps) => {
             placeholder={t("Search domains")  + "..."}
             autoFocus
             autoSelect
+            isOptionEqualToValue={(option, value) => option.ID == value.ID}
           />
           <TextField
             select
@@ -307,7 +310,7 @@ const AddGlobalUser = (props: AddGlobalUserProps) => {
             className={classes.input}
             type="password"
             required
-            helperText={(password && password.length < 6) ? t('Password must be at least 6 characters long') : ''}
+            helperText={passwordViolations.map(v => <span key={v} style={{ display: 'block' }}>{v}</span>)}
             autoComplete="new-password"
             slotProps={{
               formHelperText: {

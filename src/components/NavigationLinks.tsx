@@ -22,7 +22,7 @@ import Roles from '@mui/icons-material/VerifiedUser';
 import logo from '../res/grommunio_logo_light.svg';
 import { Grid, Tabs, Tab, TextField, InputAdornment, Typography, Button, ListItemButton, ListItemIcon, Theme } from '@mui/material';
 import { selectDrawerDomain } from '../actions/drawer';
-import { Add, BackupTable, ContactMail, Dns, QueryBuilder, TableChart, TaskAlt } from '@mui/icons-material';
+import { Add, BackupTable, ContactMail, Dns, QueryBuilder, TableChart, TaskAlt, Tune } from '@mui/icons-material';
 import { ORG_ADMIN, SYSTEM_ADMIN_READ } from '../constants';
 import Feedback from './Feedback';
 import AddDomain from './Dialogs/AddDomain';
@@ -339,6 +339,11 @@ const NavigationLinks = (props: NavigationLinksProps) => {
           label={"LDAP"}
           path="orgLdap"
           Icon={Ldap}
+        />}
+        {(tab === 0 && !isSysAdmin && isOrgAdmin) && <ListElement
+          label={"Organization settings"}
+          path="orgSettings"
+          Icon={Tune}
         />}
         {tab === 0 && isSysAdmin && <React.Fragment>
           <Typography variant="inherit" className={classes.subheader}>{t('Overview')}</Typography>
