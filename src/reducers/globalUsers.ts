@@ -16,7 +16,7 @@ type GlobalUsersState = {
 const defaultState: GlobalUsersState = {
   match: "",
   showDeactivated: false,
-  mode: 0,
+  mode: -1,
   type: USER_TYPE.ALL,
 };
 
