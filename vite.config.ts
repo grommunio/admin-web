@@ -45,8 +45,17 @@ export default defineConfig(({ mode }) => {
       port: Number(env.DEV_PORT) || 3000,
       strictPort: true,
       proxy: {
-        '/api/v1': { target: apiTarget, changeOrigin: true, ws: true },
-        '/config.json': { target: apiTarget, changeOrigin: true },
+        '/api/v1': {
+          target: apiTarget,
+          changeOrigin: true,
+          ws: true,
+          secure: false
+        },
+        '/config.json': {
+          target: apiTarget,
+          changeOrigin: true,
+          secure: false,
+        },
       },
     },
     preview: {
