@@ -6,6 +6,7 @@ import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import pkg from './package.json' with { type: 'json' };
 import checker from 'vite-plugin-checker'
+import sharedModules from './vite-plugins/sharedModules.ts';
 
 
 export default defineConfig(({ mode }) => {
@@ -18,7 +19,7 @@ export default defineConfig(({ mode }) => {
   return {
     // Relative URLs, see <base> in index.html
     base: './',
-    plugins: [react(), checker({ typescript: true })],
+    plugins: [react(), checker({ typescript: true }), sharedModules()],
     resolve: {
       alias: [
         { find: /^@\//, replacement: fileURLToPath(new URL('./src/', import.meta.url)) },

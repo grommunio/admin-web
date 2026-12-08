@@ -120,6 +120,93 @@ If none of the hostnames matches, the special hostname `*` will be used as a fal
 As you can see, it is not necessary to overwrite every image, but the hostnames need to be accurate.
 
 
+# Runtime plugins
+
+Runtime plugins add tabs to the **Plugins** page (`/plugins`) of an already built
+and deployed admin-web, without rebuilding the app.
+
+## How it works
+
+A plugin is a prebuilt ES module. When the Plugins page opens, it fetches
+`plugins/plugins.json` (next to `index.html`) and loads every listed module with
+`import(url)`.
+
+The plugin doesn't bundle React, MUI and the like: it keeps bare imports such as
+`import { Button } from "@mui/material"`. The browser resolves those through the
+`<script type="importmap">` in `index.html`, which points to small re-export modules
+built together with the app (see `vite-plugins/sharedModules.ts`). So a plugin runs
+on the app's own React, MUI theme, translations and router: no duplicate React
+breaking hooks, and it looks like the rest of the app.
+
+Shared packages (`SHARED_MODULES` in `vite-plugins/sharedModules.ts`):
+
+- `react`, `react/jsx-runtime`, `react-dom`
+- `@mui/material`, `@mui/material/styles`, `@mui/material/SvgIcon`
+  (so `@mui/icons-material` icons work too)
+- `react-i18next` (the app's i18n instance: `t()` uses the app's translations)
+- `react-router` (`useNavigate`, `Link`, ...)
+
+Any other dependency is bundled into the plugin.
+
+## Plugin module contract
+
+```tsx
+// Required: the tab's content
+export default function MyPlugin() {
+  return <Typography>Hello there</Typography>;
+}
+```
+
+## Writing and building a plugin
+
+1. Create `plugins/<name>/index.tsx` (see `hello-runtime/`).
+2. Run `yarn build:plugins`. This builds every plugin into
+   `public/plugins/<name>/index.js` and writes `public/plugins/plugins.json`.
+   `public/plugins` is generated: it's emptied on every run and ignored by git.
+3. `yarn start`: the Plugins page shows the plugin. A plugin change needs
+   another `yarn build:plugins`; there is no hot reload.
+
+Note: `yarn build` copies `public/`, so a present `public/plugins` ends up in
+`build/plugins`. Delete it before building a release that shouldn't ship plugins.
+
+## Installing plugins on a server
+
+Copy the built files into the `plugins/` folder of the deployed app and list them
+in its `plugins.json`:
+
+```
+/usr/share/grommunio-admin-web/
+├── index.html
+└── plugins/
+    ├── plugins.json        [{ "path": "hello-runtime/index.js", "label": "Hello there!" }]
+    └── hello-runtime/
+        └── index.js
+```
+
+`path` is relative to `plugins/`. Without a `plugins.json`, no runtime plugins load.
+
+To keep plugins outside the package directory (so package updates can't touch them),
+serve that path from elsewhere, e.g. in nginx:
+
+```nginx
+location /plugins/ {
+	alias /etc/grommunio-admin-web/plugins/;
+	expires -1;
+}
+```
+
+## Compatibility
+
+Plugins depend on the shared packages' APIs at runtime. A major update of one of
+them (e.g. MUI) can break plugins built against the old version, so rebuild and test
+them on app updates. Removing a package from `SHARED_MODULES` breaks every plugin
+that imports it.
+
+## Build-time plugins
+
+Components in `src/containers/plugins/*.tsx` also become tabs, but they are
+compiled into the app and need a rebuild. They follow the same module contract.
+
 
 # Additional information
 

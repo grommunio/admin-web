@@ -9,9 +9,12 @@
     "types": [
       "node"
     ],
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true
   },
   "include": [
-    "vite.config.ts"
+    "vite.config.ts",
+    "vite.plugins.config.ts",
+    "vite-plugins"
   ]
 }

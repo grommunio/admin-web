@@ -10,6 +10,10 @@
 
 # production
 /build
+# Built by yarn build:plugins
+/public/plugins
+plugins/*
+!plugins/.placeholder
 /dist
 
 # misc
@@ -26,3 +30,4 @@ yarn-debug.log*
 yarn-error.log*
 .yarninstall
 Caddyfile
+.env

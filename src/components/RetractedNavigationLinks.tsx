@@ -15,6 +15,7 @@ import Orgs from '@mui/icons-material/GroupWork';
 import Logs from '@mui/icons-material/ViewHeadline';
 import Sync from '@mui/icons-material/Sync';
 import Roles from '@mui/icons-material/VerifiedUser';
+import Extension from '@mui/icons-material/Extension';
 import grey from '../colors/grey';
 import logo from '../res/grommunio_icon_light.svg';
 import { IconButton, Tooltip, Avatar, ListItemButton, ListItemIcon, Theme } from '@mui/material';
@@ -379,6 +380,11 @@ const RetractedNavigationLinks = (props: NavigationLinksProps) => {
             label={"Live status"}
             path="status"
             Icon={TableChart}
+          />
+          <ListElement
+            label={"Plugins"}
+            path="plugins"
+            Icon={Extension}
           />
         </React.Fragment>
         }

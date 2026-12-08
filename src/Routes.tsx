@@ -58,6 +58,7 @@ const AsyncServerDetails = makeLoadableComponent(() => import("./containers/Serv
 const AsyncLicense = makeLoadableComponent(() => import("./containers/License"));
 const AsyncResetPasswd = makeLoadableComponent(() => import("./containers/ResetPasswd"));
 const AsyncSpam = makeLoadableComponent(() => import("./containers/Spam"));
+const AsyncPlugins = makeLoadableComponent(() => import("./containers/Plugins"));
 
 
 /**
@@ -196,6 +197,12 @@ const AppRoutes = ({ routesProps, domains, capabilities, publicFolderDomains=[] 
       path="/status"
       element={<AuthenticatedRoute
         component={AsyncStatus}
+        props={routesProps}
+      />} />}
+    {capabilities.includes(SYSTEM_ADMIN_READ) && <Route
+      path="/plugins"
+      element={<AuthenticatedRoute
+        component={AsyncPlugins}
         props={routesProps}
       />} />}
     {capabilities.includes(SYSTEM_ADMIN_READ) && <Route

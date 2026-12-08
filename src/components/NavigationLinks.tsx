@@ -19,6 +19,7 @@ import Orgs from '@mui/icons-material/GroupWork';
 import Logs from '@mui/icons-material/ViewHeadline';
 import Sync from '@mui/icons-material/Sync';
 import Roles from '@mui/icons-material/VerifiedUser';
+import Extension from '@mui/icons-material/Extension';
 import logo from '../res/grommunio_logo_light.svg';
 import { Grid, Tabs, Tab, TextField, InputAdornment, Typography, Button, ListItemButton, ListItemIcon, Theme } from '@mui/material';
 import { selectDrawerDomain } from '../actions/drawer';
@@ -428,6 +429,11 @@ const NavigationLinks = (props: NavigationLinksProps) => {
             label={"Live status"}
             path="status"
             Icon={TableChart}
+          />
+          <ListElement
+            label={"Plugins"}
+            path="plugins"
+            Icon={Extension}
           />
         </React.Fragment>
         }

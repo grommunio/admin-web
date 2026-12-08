@@ -37,6 +37,7 @@
   "scripts": {
     "start": "vite",
     "build": "tsc && vite build",
+    "build:plugins": "vite build --config vite.plugins.config.ts",
     "preview": "vite preview",
     "typecheck": "tsc && tsc -p tsconfig.node.json",
     "lint": "eslint .",

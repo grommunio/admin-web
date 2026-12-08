@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2020-2026 grommunio GmbH
 
-import { Suspense, lazy } from "react";
+import { JSX, Suspense, lazy } from "react";
 import React from 'react';
 import Loading from "./components/Loading";
 
@@ -10,11 +10,12 @@ import Loading from "./components/Loading";
  */
 
 export default function makeLoadableComponent<T extends object>(
-  loader: () => Promise<{ default: React.ComponentType<T> }>
+  loader: () => Promise<{ default: React.ComponentType<T> }>,
+  LoadingComponent?: JSX.Element
 ): React.ComponentType<T> {
   const AsyncComponent = lazy(loader);
   const LoadableComponent: React.FC<T> = (props: T) => (
-    <Suspense fallback={<Loading />}>
+    <Suspense fallback={LoadingComponent ? LoadingComponent : <Loading />}>
       <AsyncComponent {...props}/>
     </Suspense>
   );
