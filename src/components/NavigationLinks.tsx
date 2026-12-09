@@ -108,8 +108,6 @@ const useStyles = makeStyles()((theme: Theme) => ({
 
 type NavigationLinksProps = {
   domains: Domain[];
-  tab: number;
-  setTab: (tab: number) => void;
 }
 
 type ListElementProps = {
@@ -122,10 +120,11 @@ type ListElementProps = {
 type NestedListElementProps = { ID: number } & ListElementProps;
 
 const NavigationLinks = (props: NavigationLinksProps) => {
-  const { domains, tab, setTab } = props;
+  const { domains } = props;
   const { classes } = useStyles();
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
+  const [tab, setTab] = useState(0);
   const { capabilities } = useAppSelector(state => state.auth);
   const { publicFolderDomains } = useAppSelector(state => state.profile.Profile);
   const expandedDomain = useAppSelector(state => state.drawer.selectedDomain);

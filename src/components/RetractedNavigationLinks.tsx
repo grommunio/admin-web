@@ -134,8 +134,6 @@ const useStyles = makeStyles()((theme: Theme) => ({
 
 type NavigationLinksProps = {
   domains: Domain[];
-  tab: number;
-  setTab: (tab: number) => void;
 }
 
 type ListElementProps = {
@@ -147,7 +145,8 @@ type ListElementProps = {
 }
 
 const RetractedNavigationLinks = (props: NavigationLinksProps) => {
-  const { domains, tab, setTab } = props;
+  const { domains } = props;
+  const [tab, setTab] = useState(0);
   const { classes } = useStyles();
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
