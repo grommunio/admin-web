@@ -13,6 +13,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
   color: #000000;
   font-weight: 300;
+  overflow: hidden;
 }
 
 code {
