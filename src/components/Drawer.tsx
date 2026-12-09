@@ -34,7 +34,7 @@ const useStyles = makeStyles()((theme: Theme) => ({
   },
   drawerPaper: {
     width: drawerWidth,
-    backgroundColor: theme.palette.mode === 'light' ? '#121315c4' : '#121315aa',
+    backgroundColor: theme.palette.mode === 'light' ? '#464748' : '#121315',
     boxShadow: 'rgba(0, 0, 0, 0.06) 0px 5px 5px -3px, rgba(0, 0, 0, 0.043) 0px 8px 10px 1px, rgba(0, 0, 0, 0.035) 0px 3px 14px 2px',
     color: '#e6e6e6',
 
@@ -49,12 +49,13 @@ const useStyles = makeStyles()((theme: Theme) => ({
   },
   smallDrawerPaper: {
     width: smallDrawerWidth,
-    backgroundColor: '#121315',
+    backgroundColor: theme.palette.mode === 'light' ? '#464748' : '#121315',
     boxShadow: 'rgba(0, 0, 0, 0.06) 0px 5px 5px -3px, rgba(0, 0, 0, 0.043) 0px 8px 10px 1px, rgba(0, 0, 0, 0.035) 0px 3px 14px 2px',
     color: '#e6e6e6',
     overflowX: 'hidden',
     overflowY: 'auto',
     border: 'none',
+    borderRadius: 0,
     transition: theme.transitions.create('width', {
       easing: theme.transitions.easing.sharp,
       duration: theme.transitions.duration.leavingScreen,
