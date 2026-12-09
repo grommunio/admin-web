@@ -55,14 +55,10 @@ const useStyles = makeStyles()((theme: Theme) => ({
     fontWeight: 700,
   },
   tabs: {
-    width: 260,
-    minWidth: 260,
-    marginLeft: 8,
     color: '#333',
+    display: "flex",
   },
   tab: {
-    width: 122,
-    minWidth: 122,
     color: '#ccc',
   },
   logo: {
@@ -232,6 +228,7 @@ const NavigationLinks = (props: NavigationLinksProps) => {
         onChange={toggleTab}
         value={tab}
         className={classes.tabs}
+        variant="fullWidth"
         indicatorColor="primary"
         textColor="primary"
       >
