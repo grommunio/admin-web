@@ -23,7 +23,7 @@ const useStyles = makeStyles()((theme: Theme) => ({
       padding: theme.spacing(1, 0),
     },
     [theme.breakpoints.up('sm')]: {
-      padding: theme.spacing(2),
+      padding: theme.spacing(1),
     },
     flex: 1,
     display: "flex",

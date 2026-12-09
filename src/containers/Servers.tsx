@@ -158,7 +158,7 @@ const Servers = () => {
         elevation={1}
         variant="filled"
         icon={<Warning />}
-        sx={{ my: 0, mx: 2 }}
+        sx={{ mb: 1, mt: 0, mx: 2 }}
       >
         Disclaimer! Be sure to know what you are doing.
         If your grommunio is hosted on a single server, there is no configuration necessary.

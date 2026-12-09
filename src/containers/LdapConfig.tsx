@@ -32,7 +32,7 @@ const useStyles = makeStyles()((theme: Theme) => ({
     flexDirection: 'column',
   },
   base: {
-    padding: theme.spacing(2, 2, 2, 2),
+    padding: theme.spacing(1),
     overflowY: 'auto',
     overflowX: 'hidden',
   }, 

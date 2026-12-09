@@ -35,13 +35,12 @@ import { Lang } from '@/types/misc';
 
 const useStyles = makeStyles()((theme: Theme) => ({
   paper: {
-    margin: theme.spacing(3, 2, 3, 2),
+    margin: theme.spacing(1),
     padding: theme.spacing(2, 2, 2, 2),
     borderRadius: 6,
   },
   form: {
     width: '100%',
-    marginTop: theme.spacing(4),
   },
   input: {
     margin: theme.spacing(0, 0, 3, 0),
@@ -206,22 +205,22 @@ const Defaults = () => {
       onSnackbarClose={() => setState({ ...state, snackbar: '' })}
       loading={loading}
     >
+      <Grid container sx={{ m: 1 }}>
+        <Typography
+          color="textPrimary"
+          variant="h2"
+        >
+          {t('editHeadline', { item: 'Defaults' })}
+        </Typography>
+        <IconButton
+          size="small"
+          href="https://docs.grommunio.com/admin/administration.html#defaults"
+          target="_blank"
+        >
+          <HelpOutlined fontSize="small"/>
+        </IconButton>
+      </Grid>
       <Paper className={classes.paper} elevation={1}>
-        <Grid container>
-          <Typography
-            color="primary"
-            variant="h5"
-          >
-            {t('editHeadline', { item: 'Defaults' })}
-          </Typography>
-          <IconButton
-            size="small"
-            href="https://docs.grommunio.com/admin/administration.html#defaults"
-            target="_blank"
-          >
-            <HelpOutlined fontSize="small"/>
-          </IconButton>
-        </Grid>
         <FormControl className={classes.form}>
           <Typography
             color="primary"

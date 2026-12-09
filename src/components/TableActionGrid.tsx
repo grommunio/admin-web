@@ -9,12 +9,13 @@ import { makeStyles } from 'tss-react/mui';
 const useStyles = makeStyles()((theme: Theme) => ({
   buttonGrid: {
     padding: theme.spacing(2),
+    paddingTop: 0,
   },
   actions: {
     display: 'flex',
     flex: 1,
     justifyContent: 'flex-end',
-    alignItems: 'flex-end',
+    alignItems: 'center',
   },
 }));
 

@@ -44,8 +44,7 @@ const useStyles = makeStyles()((theme: Theme) => ({
     padding: theme.spacing(2, 2, 2, 2),
   },
   tf: {
-    margin: theme.spacing(2, 2, 2, 2),
-    maxWidth: 200,
+    width: 200,
   },
 }));
 
@@ -120,30 +119,32 @@ const Status = () => {
       snackbar={snackbar}
       onSnackbarClose={() => setSnackbar('')}
     >
-      <TextField
-        select
-        value={vhost}
-        label="Vhost"
-        className={classes.tf}
-        onChange={handleVhostChange}
-      >
-        {vhosts.map((host: string, key: number) =>
-          <MenuItem value={host} key={key}>{host}</MenuItem>
-        )}
-      </TextField>
-      <TextField
-        select
-        value={interval}
-        label={t("Update interval")}
-        className={classes.tf}
-        onChange={handleIntervalChange}
-      >
-        <MenuItem value={1000}>1 {t("second")}</MenuItem>
-        <MenuItem value={2000}>2 {t("seconds")}</MenuItem>
-        <MenuItem value={3000}>3 {t("seconds")}</MenuItem>
-        <MenuItem value={5000}>5 {t("seconds")}</MenuItem>
-        <MenuItem value={10000}>10 {t("seconds")}</MenuItem>
-      </TextField>
+      <div style={{ display: "flex", gap: 8, marginLeft: 16, marginTop: 8 }}>
+        <TextField
+          select
+          value={vhost}
+          label="Vhost"
+          className={classes.tf}
+          onChange={handleVhostChange}
+        >
+          {vhosts.map((host: string, key: number) =>
+            <MenuItem value={host} key={key}>{host}</MenuItem>
+          )}
+        </TextField>
+        <TextField
+          select
+          value={interval}
+          label={t("Update interval")}
+          className={classes.tf}
+          onChange={handleIntervalChange}
+        >
+          <MenuItem value={1000}>1 {t("second")}</MenuItem>
+          <MenuItem value={2000}>2 {t("seconds")}</MenuItem>
+          <MenuItem value={3000}>3 {t("seconds")}</MenuItem>
+          <MenuItem value={5000}>5 {t("seconds")}</MenuItem>
+          <MenuItem value={10000}>10 {t("seconds")}</MenuItem>
+        </TextField>
+      </div>
       <Typography variant="h2" className={classes.pageTitle}>
         {t("Connections")}
       </Typography>
