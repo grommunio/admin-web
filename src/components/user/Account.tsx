@@ -15,7 +15,7 @@ import HideFromSelect from '../HideFromSelect';
 import { useAppSelector } from '../../store';
 import { makeStyles } from 'tss-react/mui';
 import { Domain } from '@/types/domains';
-import { USER_TYPE, USER_STATUS, UserProperties } from '../../types/users';
+import { USER_TYPE, USER_STATUS, UserProperties, User } from '../../types/users';
 import { ChangeEvent } from '@/types/common';
 import { Server } from '@/types/servers';
 import { setDateTimeString } from '../../utils';
@@ -73,7 +73,28 @@ const useStyles = makeStyles()((theme: Theme) => ({
 
 type AccountProps = {
   domain: Domain;
-  user: Record<string, any>; // TODO: Replace with proper user response type
+  user: {
+    ID: number;
+    username: string;
+    changePassword: boolean;
+    lang: string;
+    properties: Partial<UserProperties>;
+    aliases: string[];
+    ldapID: string | null;
+    status: number;
+    homeserver: Server | null;
+    chat: boolean;
+    chatAdmin: boolean;
+    smtp: boolean;
+    privChat: boolean;
+    privVideo: boolean;
+    privDav: boolean;
+    privArchive: boolean;
+    privFiles: boolean;
+    privEas: boolean;
+    privWeb: boolean;
+    pop3_imap: boolean;
+  };
   sizeUnits: {
     storagequotalimit: number,
     prohibitreceivequota: number,
@@ -88,7 +109,7 @@ type AccountProps = {
   handleCheckbox: (field: string) => (e: ChangeEvent) => void
   handleUnitChange: (unit: string) => (event: SelectChangeEvent<number>) => void
   handlePasswordChange: () => void;
-  rawData: any; // TODO: Improve typing
+  rawData: User;
   handleChatUser: (e: ChangeEvent) => void
   handleServer: (_: unknown, newVal: Server) => void
   setState: (innerFunc: <T extends { user: { properties: Partial<UserProperties> } }>(prev: T) => T) => void;
@@ -101,9 +122,9 @@ const Account = (props: AccountProps) => {
   const { t } = useTranslation();
   const { Servers } = useAppSelector(state => state.servers);
 
-  const formatMSE = (rawMSE: number) => {
-    const exp = Math.log(rawMSE) / Math.log(1024) | 0;
-    const res = (rawMSE / Math.pow(1024, exp)).toFixed(1);
+  const formatMSE = (rawMSE?: number) => {
+    const exp = Math.log(rawMSE || 0) / Math.log(1024) | 0;
+    const res = ((rawMSE || 0) / Math.pow(1024, exp)).toFixed(1);
 
     return res + '' + (exp === 0 ? 'bytes' : 'kMGTPEZYRQ'[exp - 1] + 'B');
   }
@@ -112,12 +133,12 @@ const Account = (props: AccountProps) => {
     const { rawData } = props;
     const {
       messagesizeextended: rawMSE,
-      storagequotalimit: rawSTQ,
-      prohibitreceivequota: rawRQ,
-      prohibitsendquota: rawSQ,
+      storagequotalimit: rawSTQ=0,
+      prohibitreceivequota: rawRQ=0,
+      prohibitsendquota: rawSQ=0,
     } = rawData.properties || {};
     const readableMSE = formatMSE(rawMSE);
-    const usedSpace = ((rawMSE / rawSTQ / 1024) * 100 || 0).toFixed(0) + '%';
+    const usedSpace = (((rawMSE || 0) / rawSTQ / 1024) * 100 || 0).toFixed(0) + '%';
     const rqPosition = (rawRQ / rawSTQ * 100).toFixed(0) + '%';
     const sqPosition = (rawSQ / rawSTQ * 100).toFixed(0) + '%';
     return <div className={classes.barBackground}>
@@ -133,7 +154,7 @@ const Account = (props: AccountProps) => {
           {rawMSE !== undefined ? readableMSE + (!rawSTQ ? "" : ` (${usedSpace})`) : t('Store size indeterminate')}
         </Typography>
       </div>
-      {rawSTQ && <>
+      {rawSTQ == undefined && <>
         <div
           style={{
             width: usedSpace,
@@ -174,12 +195,14 @@ const Account = (props: AccountProps) => {
       prohibitreceivequota: rawRQ,
       prohibitsendquota: rawSQ,
     } = props.rawData.properties || {};
-    const over100 = [rawSTQ, rawRQ, rawSQ].some(quota => quota > 104857600);
+    if(!rawMSE) return "";
+
+    const over100 = [rawSTQ, rawRQ, rawSQ].some(quota => (quota || 0) > 104857600);
 
     if(over100) {
       return rawMSE > 107374182400 ? t("quotaWarning4") : t("quotaWarning3");
     }
-    const over50 = [rawSTQ, rawRQ, rawSQ].some(quota => quota > 52428800);
+    const over50 = [rawSTQ, rawRQ, rawSQ].some(quota => (quota || 0) > 52428800);
     if(over50) {
       return rawMSE > 53687091200 ? t("quotaWarning2") : t("quotaWarning1");
     }
@@ -259,8 +282,8 @@ const Account = (props: AccountProps) => {
           </MenuItem>
         ))}
       </TextField>
-      {context.includes(SYSTEM_ADMIN_READ) && <MagnitudeAutocomplete
-        value={homeserver || ''}
+      {context.includes(SYSTEM_ADMIN_READ) && <MagnitudeAutocomplete<Server>
+        value={homeserver}
         filterAttribute={'hostname'}
         onChange={handleServer}
         className={classes.input} 

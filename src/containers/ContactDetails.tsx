@@ -38,6 +38,7 @@ const useStyles = makeStyles()((theme: Theme) => ({
 interface ContactDetailsState {
   user: {
     ID: number;
+    ldapID: string | null;
     properties: Partial<UserProperties>;
   }
   snackbar: string;
@@ -52,6 +53,7 @@ const ContactDetails = ({ domain }: DomainViewProps) => {
   const [state, setState] = useState<ContactDetailsState>({
     user: {
       ID: -1,
+      ldapID: null,
       properties: {},
     },
     snackbar: "",
@@ -66,9 +68,10 @@ const ContactDetails = ({ domain }: DomainViewProps) => {
 
   useEffect(() => {
     const inner = async () => {
-      const user = await fetch(domain.ID, parseInt(userIDParam as string))
+      const response = await fetch(domain.ID, parseInt(userIDParam as string))
         .catch(msg => setState({ ...state, snackbar: msg || 'Unknown error' }));
-      if(!user) return;
+      if(!response) return;
+      const { user } = response;
       user.syncPolicy = user.syncPolicy || {};
       setState({ ...state, user, loading: false });
     };

@@ -7,6 +7,7 @@ import moment from 'moment';
 import { KeyValuePair } from "@/types/common";
 import { SyncPolicy } from './types/sync';
 import { ContactListItem, USER_STATUS, USER_TYPE } from './types/users';
+import { FlatCreateParams, FullFlatCreateParams, ICreateParamsResponse } from "./types/defaults";
 
 /**
  * Converts object to array of { key, value } objects
@@ -313,18 +314,18 @@ export function getLangs(): KeyValuePair<string>[] {
   ];
 }
 
-// TODO: Properly type
 /**
  * Returns a formatted default create parameters object
  */
-export function formatCreateParams(createParams: Record<string, any>) {
+export function formatCreateParams(createParams: ICreateParamsResponse) {
   if(!createParams) return {};
-  const domain = createParams.domain;
+  const domain: FlatCreateParams = {
+    ...createParams.domain
+  };
 
-  let user = createParams.user;
-  user = {
-    ...user,
-    ...(user.properties || {}),
+  const user: any = {
+    ...createParams.user,
+    ...(createParams.user.properties || {})
   };
 
   const sizeUnits = {
@@ -346,18 +347,19 @@ export function formatCreateParams(createParams: Record<string, any>) {
     If the KiB value (quotaLimit) is divisible by, for exampe, 1024 but not by 1024^2, the sizeUnit must be MiB.
   */
   for(const quotaLimit in sizeUnits) {
-    if(user[quotaLimit] === undefined) continue;
-    user[quotaLimit] = user[quotaLimit] / 1024; // quotas are stored in KiB => Convert to MiB
+    let value = user[quotaLimit as keyof typeof user];
+    if(value === null) continue;
+    value = value as number / 1024; // quotas are stored in KiB => Convert to MiB
     for(let i = 2; i >= 0; i--) {
-      if(user[quotaLimit] === 0) break;
-      const r = user[quotaLimit] % 1024 ** i;
+      if(value === 0) break;
+      const r = value % 1024 ** i;
       if(r === 0) {
         sizeUnits[quotaLimit as keyof typeof sizeUnits] = i + 1;
-        user[quotaLimit] = user[quotaLimit] / 1024 ** i;
+        value = value / 1024 ** i;
         break;
       }
     }
-    user[quotaLimit] = Math.ceil(user[quotaLimit]);
+    user[quotaLimit] = Math.ceil(value);
   }
   return {
     sizeUnits,

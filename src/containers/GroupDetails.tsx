@@ -273,23 +273,13 @@ const GroupDetails = ({ domain }: DomainViewProps) => {
     });
   }
 
-  // TODO: Fix typing
-  const handleAliasEdit = (editType: 'edit' | 'add' | 'remove', idx: number) => (event: any) => {
+
+  const handleAliasEdit = (editType: 'edit' | 'add' | 'remove', idx: number, event?: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement, Element>) => {
     const { user } = state;
     const copy = [...user.aliases];
-    switch(editType) {
-    case "edit":
-      copy[idx] = event.target.value;
-      break;
-    case "add":
-      copy.push('');
-      break;
-    case "remove":
-      copy.splice(idx, 1);
-      break;
-    default:
-      return;
-    }
+    if (event && editType === "edit") copy[idx] = event.target.value;
+    if (editType === "add") copy.push('');
+    if (editType === "remove") copy.splice(idx, 1);
     setState({
       ...state, 
       user: {
@@ -465,9 +455,9 @@ const GroupDetails = ({ domain }: DomainViewProps) => {
                 className={classes.listTextfield}
                 value={alias}
                 label={t("Alias") + ' ' + (idx + 1)}
-                onChange={handleAliasEdit("edit", idx)}
+                onChange={(e) => handleAliasEdit("edit", idx, e)}
               />
-              <IconButton onClick={handleAliasEdit("remove", idx)} size="large">
+              <IconButton onClick={() => handleAliasEdit("remove", idx)} size="large">
                 <Delete color="error" />
               </IconButton>
             </ListItem>
@@ -476,7 +466,7 @@ const GroupDetails = ({ domain }: DomainViewProps) => {
           <Grid container sx={{
             justifyContent: "center"
           }}>
-            <Button variant="contained" onClick={handleAliasEdit("add", 0)}>
+            <Button variant="contained" onClick={() => handleAliasEdit("add", 0)}>
               {t('addHeadline', { item: 'E-Mail' })}
             </Button>
           </Grid>

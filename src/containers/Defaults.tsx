@@ -28,7 +28,7 @@ import { red, yellow } from '@mui/material/colors';
 import { formatCreateParams } from '../utils';
 import { HelpOutlined } from '@mui/icons-material';
 import { useAppDispatch, useAppSelector } from '../store';
-import { CreateParamProperty, CreateParams } from '@/types/defaults';
+import { CreateParamProperty, FlatCreateParams, ICreateParamsResponse } from '@/types/defaults';
 import { ChangeEvent } from '@/types/common';
 import { Lang } from '@/types/misc';
 
@@ -82,7 +82,7 @@ const Defaults = () => {
       prohibitsendquota: undefined,
       prohibitreceivequota: undefined,
       storagequotalimit: undefined,
-    } as any, // TODO: Fix
+    } as FlatCreateParams,
     sizeUnits: {
       storagequotalimit: 1,
       prohibitreceivequota: 1,
@@ -95,7 +95,7 @@ const Defaults = () => {
   const context = useContext(CapabilityContext);
 
   const fetch = async () => await dispatch(fetchCreateParamsData());
-  const edit = async (createParams: { user: CreateParams, domain: CreateParams }) =>
+  const edit = async (createParams: ICreateParamsResponse) =>
     await dispatch(editCreateParamsData(createParams))
   const storeLangs = async () => await dispatch(getStoreLangs());
 
@@ -117,7 +117,7 @@ const Defaults = () => {
     setState({ ...state, ...formatCreateParams(structuredClone(CreateParams)), loading: false });
   }, [CreateParams]);
 
-  const handleInput = (field: (keyof CreateParams) | CreateParamProperty) => (event: ChangeEvent) => {
+  const handleInput = (field: (keyof FlatCreateParams) | CreateParamProperty) => (event: ChangeEvent) => {
     setState({
       ...state,
       createParams: {
@@ -136,14 +136,14 @@ const Defaults = () => {
 
     // Convert quotas from selected size unit to KiB
     const quotas = {
-      storagequotalimit: storagequotalimit * 2 ** (10 * sizeUnits.storagequotalimit) || undefined,
-      prohibitreceivequota: prohibitreceivequota * 2
+      storagequotalimit: (storagequotalimit || 0) * 2 ** (10 * sizeUnits.storagequotalimit) || undefined,
+      prohibitreceivequota: (prohibitreceivequota || 0) * 2
         ** (10 * sizeUnits.prohibitreceivequota) || undefined,
-      prohibitsendquota: prohibitsendquota * 2 ** (10 * sizeUnits.prohibitsendquota) || undefined,
+      prohibitsendquota: (prohibitsendquota || 0) * 2 ** (10 * sizeUnits.prohibitsendquota) || undefined,
     };
     edit({
       domain: {
-        maxUser: parseInt(maxUser) || undefined,
+        maxUser: maxUser == null ? undefined : parseInt(maxUser.toString()),
         chat: chatTeam,
       },
       user: {
@@ -168,7 +168,7 @@ const Defaults = () => {
     },
   });
 
-  const handleCheckbox = (field: keyof CreateParams) => (e: ChangeEvent) => {
+  const handleCheckbox = (field: keyof FlatCreateParams) => (e: ChangeEvent) => {
     const checked = e.target.checked;
     if(field === "privArchive") {
       setState({

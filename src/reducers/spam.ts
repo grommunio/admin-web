@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2020-2026 grommunio GmbH
 
-import { AntiSpamResponse } from '@/types/antispam';
+import { AntiSpamResponse, AntiSpamRow } from '@/types/antispam';
 import {
   SPAM_DATA_RECEIVED,
   SPAM_HISTORY_RECEIVED,
@@ -11,7 +11,7 @@ import {
 export type AntispamState = {
   history: {
     version: number;
-    rows: unknown[]; // TODO: Properly define when structure is known
+    rows: AntiSpamRow[];
   };
 };
 

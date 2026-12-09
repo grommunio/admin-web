@@ -47,7 +47,7 @@ import { useNavigate, useParams } from 'react-router';
 import { throttle } from 'lodash';
 import { ChangeEvent, DomainViewProps } from '@/types/common';
 import { useAppDispatch } from '../store';
-import { Altname, FetchmailConfig, Forward, UpdateUser, UserProperties, USER_STATUS } from '../types/users';
+import { Altname, FetchmailConfig, Forward, UpdateUser, UserProperties, USER_STATUS, User as UserType} from '../types/users';
 import { Domain } from '@/types/domains';
 import { SyncPolicy } from '@/types/sync';
 import { BaseRole } from '@/types/roles';
@@ -83,29 +83,10 @@ const useStyles = makeStyles()((theme: Theme) => ({
 interface UserDetailsState {
   adding: boolean;
   editing: number;
-  user: {
-    ID: number;
-    username: string;
-    altnames: Altname[];
-    fetchmail: FetchmailConfig[];
-    forward: Forward;
-    roles: BaseRole[];
-    properties: Partial<UserProperties>;
-    aliases: string[];
-    ldapID: string | null;
-    status: number;
-    homeserver: Server | null;
-    chat: boolean;
-    chatAdmin: boolean;
-    privChat: boolean;
-    privDav: boolean;
-    privArchive: boolean;
-    privFiles: boolean;
-    pop3_imap: boolean;
-  },
+  user: UserType,
   syncPolicy: Partial<SyncPolicy>;
   defaultPolicy: Partial<SyncPolicy>;
-  rawData: any;
+  rawData: UserType;
   dump: string;
   changingPw: boolean;
   snackbar: string;
@@ -133,10 +114,16 @@ const UserDetails = ({ domain }: DomainViewProps) => {
     editing: -1,
     user: {
       ID: 0,
+      domainID: 0,
+      orgID: 0,
       username: "",
       altnames: [],
+      lang: "",
+      ldapSyncState: 0,
       fetchmail: [],
-      forward: {} as Forward,
+      forward: {
+        destination: "",
+      },
       roles: [],
       properties: {} as UserProperties,
       aliases: [],
@@ -149,11 +136,18 @@ const UserDetails = ({ domain }: DomainViewProps) => {
       privDav: false,
       privArchive: false,
       privFiles: false,
+      privEas: false,
+      privVideo: false,
+      privWeb: false,
       pop3_imap: false,
+      smtp: false,
+      publicAddress: false,
+      changePassword: false,
+      syncPolicy: {},
     },
     syncPolicy: {},
     defaultPolicy: {},
-    rawData: {},
+    rawData: {} as UserType,
     dump: '',
     changingPw: false,
     snackbar: '',
@@ -189,11 +183,10 @@ const UserDetails = ({ domain }: DomainViewProps) => {
 
   useEffect(() => {
     const inner = async () => {
-      const user = await fetch(domain.ID, parseInt(userIDParam as string))
+      const response = await fetch(domain.ID, parseInt(userIDParam as string))
         .catch(msg => setState({ ...state, snackbar: msg || 'Unknown error' }));
-      if(!user) return;
-      const defaultPolicy = user.defaultPolicy || {};
-      user.syncPolicy = user.syncPolicy || {} as SyncPolicy;
+      if(!response) return;
+      const { user, defaultPolicy } = response;
       setState({ ...state, ...getStateOverwrite(user, defaultPolicy) as any, loading: false });
       const langs = await storeLangs()
         .catch(msg => setState({ ...state, snackbar: msg || 'Unknown error' }));
@@ -212,39 +205,48 @@ const UserDetails = ({ domain }: DomainViewProps) => {
     inner();
   }, []);
 
-  // Transformes backend json object to useable component state object
-  // TODO: Create User response object.
-  const getStateOverwrite = (user: any, defaultPolicy: Partial<SyncPolicy>) => {
+  // Transformes backend json object to usable component state object
+  const getStateOverwrite = (user: UserType, defaultPolicy: Partial<SyncPolicy>) => {
     if(!user) return {};
-    const properties = {
-      ...user.properties,
-    };
-    
     // Ignore domain part of username (which is an email)
     const username = user.username.slice(0, user.username.indexOf('@'));
 
     /* Calculate sizeUnits (MiB, GiB, TiB) based on KiB value for every quota 
       The idea behind this loop is to find the highest devisor of the KiB value (1024^x)
       If the KiB value (quotaLimit) is divisible by, for exampe, 1024 but not by 1024^2, the sizeUnit must be MiB.
-    */    
-    const sizeUnits = {
+    */
+    interface ISizeUnits {
+      storagequotalimit: number,
+      prohibitreceivequota: number,
+      prohibitsendquota: number,
+    }
+
+    const properties: ISizeUnits = {
+      storagequotalimit: 0,
+      prohibitreceivequota: 0,
+      prohibitsendquota: 0,
+      ...user.properties,
+    };
+
+    const sizeUnits: ISizeUnits = {
       storagequotalimit: 1,
       prohibitreceivequota: 1,
       prohibitsendquota: 1,
     };
     for(const quotaLimit in sizeUnits) {
-      if(properties[quotaLimit] === undefined) continue;
-      properties[quotaLimit] = properties[quotaLimit] / 1024;
+      let value = properties[quotaLimit as keyof typeof properties];
+      if(value == null) continue;
+      value = value as number / 1024;
       for(let i = 2; i >= 0; i--) {
-        if(properties[quotaLimit] === 0) break;
-        const r = properties[quotaLimit] % 1024 ** i;
+        if(value === 0) break;
+        const r = value % 1024 ** i;
         if(r === 0) {
-          sizeUnits[quotaLimit as keyof typeof sizeUnits] = i + 1;
-          properties[quotaLimit] = properties[quotaLimit] / 1024 ** i;
+          sizeUnits[quotaLimit as keyof ISizeUnits] = i + 1;
+          value = value / 1024 ** i;
           break;
         }
       }
-      properties[quotaLimit] = Math.ceil(properties[quotaLimit]);
+      properties[quotaLimit as keyof typeof properties] = Math.ceil(value);
     }
 
     return {
@@ -261,8 +263,8 @@ const UserDetails = ({ domain }: DomainViewProps) => {
       },
       syncPolicy: {
         ...defaultPolicy,
-        ...user.syncPolicy,
-        maxattsize: (user.syncPolicy.maxattsize ?? defaultPolicy.maxattsize) / 1048576 || undefined,
+        ...(user.syncPolicy || {}),
+        maxattsize: (user.syncPolicy?.maxattsize ?? defaultPolicy.maxattsize ?? 0) / 1048576 || undefined,
       },
       defaultPolicy,
     };
@@ -279,14 +281,15 @@ const UserDetails = ({ domain }: DomainViewProps) => {
     });
   }
 
-  const handleForwardInput = (field: string) => (e: ChangeEvent) => {
+  const handleForwardInput = (field: keyof Forward) => (e: ChangeEvent) => {
     const { user } = state;
     setState({
       ...state, 
       user: {
         ...user,
         forward: {
-          ...user.forward,
+          destination: user.forward?.destination || "",
+          forwardType: user.forward?.forwardType,
           [field]: e.target.value,
         },
       },
@@ -421,7 +424,7 @@ const UserDetails = ({ domain }: DomainViewProps) => {
         ...storePayload
       },
       syncPolicy: getPolicyDiff(defaultPolicy, syncPolicy), // Merge sync policies
-      forward: forward?.forwardType !== undefined && forward?.destination ? forward : null,
+      forward: [0, 1].includes(forward?.forwardType ?? -1) && forward?.destination ? forward : null,
       altnames: altnames.map(({ altname }: Altname) => ({ altname })),
       roles: undefined,
       ldapID: undefined,
@@ -670,22 +673,13 @@ const UserDetails = ({ domain }: DomainViewProps) => {
     });
   }
 
-  // TODO: Fix type
-  const handleAltnameEdit = (action: 'add' | 'edit' | 'delete', idx=0) => (e: any) => {
+  const handleAltnameEdit = (action: 'add' | 'edit' | 'delete', e?: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement, Element>, idx=0) => {
     const altnames = [...state.user.altnames]
-    switch(action) {
-    case "add": {
-      altnames.push({ altname: "", magic: 0 });
-      break;
-    }
-    case "edit": {
-      altnames[idx].altname = e.target.value;
-      break;
-    }
-    case "delete": {
-      altnames.splice(idx, 1);
-    }
-    }
+
+    if (e && action === "edit") altnames[idx].altname = e.target.value;
+    if (action === "add") altnames.push({ altname: "", magic: 0 });
+    if (action === "delete") altnames.splice(idx, 1);
+
     setState({
       ...state, 
       user: {

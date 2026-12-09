@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2020-2026 grommunio GmbH
 
-import { CreateParams } from '@/types/defaults';
+import { ICreateParamsResponse } from '@/types/defaults';
 import {
   AUTH_AUTHENTICATED,
   CREATE_PARAMS_DATA_RECEIVED,
@@ -9,10 +9,7 @@ import {
 import { LegacyAction } from './types';
 
 type DefaultState = {
-  CreateParams: {
-    user: CreateParams;
-    domain: CreateParams;
-  }
+  CreateParams: ICreateParamsResponse
 }
 
 const defaultState: DefaultState = {

@@ -97,6 +97,7 @@ export function fetchUserCount(domainID: number) {
 export function fetchUserData(domainID: number, userID: number) {
   return async () => {
     let userData: Record<string, unknown>;
+    let defaultPolicy: Record<string, unknown> = {};
     try {
       userData = await user(domainID, userID);
     } catch(err) {
@@ -105,15 +106,11 @@ export function fetchUserData(domainID: number, userID: number) {
       return Promise.reject(message);
     }
     try {
-      const defaultPolicy = await defaultDomainSyncPolicy(domainID);
-      userData = {
-        ...userData,
-        defaultPolicy: defaultPolicy?.data || {},
-      };
+      defaultPolicy = await defaultDomainSyncPolicy(domainID);
     } catch {
       // ignore error
     }
-    return Promise.resolve(userData as User);
+    return Promise.resolve({user: userData as User, defaultPolicy: defaultPolicy?.data || {}});
   };
 }
 

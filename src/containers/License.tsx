@@ -94,7 +94,7 @@ const License = () => {
   return (
     <TableViewContainer
       headline={t("grommunio settings")}
-      subtitle={t('license_sub') /* TODO: Add grommunio settings description */ }
+      subtitle={t('license_sub')}
       href="https://docs.grommunio.com/admin/administration.html#license"
       snackbar={snackbar}
       onSnackbarClose={() => setState({ ...state, snackbar: '' })}

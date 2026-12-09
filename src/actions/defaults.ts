@@ -7,7 +7,7 @@ import {
 } from './types';
 import { createParams, editCreateParams } from '../api';
 import { defaultListHandler, defaultPatchHandler } from './handlers';
-import { CreateParams } from '@/types/defaults';
+import { ICreateParamsResponse } from '@/types/defaults';
 
 
 export function fetchCreateParamsData(domainID?: number | null, params?: { domain: number }) {
@@ -15,7 +15,7 @@ export function fetchCreateParamsData(domainID?: number | null, params?: { domai
 }
 
 export function editCreateParamsData(
-  data: { user: CreateParams, domain?: CreateParams },
+  data: ICreateParamsResponse,
   domainID?: number | null,
   params?: URLParams
 ) {

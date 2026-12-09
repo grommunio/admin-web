@@ -203,7 +203,6 @@ const DnsHealth = (props: DnsHealthProps) => {
     if(!mxRecords) return errorColor;
 
     const { externalDNS, internalDNS, reverseLookup, mxDomain } = mxRecords;
-    //TODO: Check reverse
     const score = scoreDNSResult(externalDNS, internalDNS, "req", "rec");
 
     const reverseLookupScore = mxDomain === reverseLookup ? score : 70; // Warning, if reverse lookup fails
@@ -238,7 +237,6 @@ const DnsHealth = (props: DnsHealthProps) => {
     const { autodiscoverSRV } = dnsCheck;
     if(!autodiscoverSRV) return errorColor;
 
-    // TODO: Check for port
     const score = scoreDNSResult(autodiscoverSRV.internalDNS, autodiscoverSRV.externalDNS, "rec", "rec");
     const matchScore = scoreDNSResult(
       autodiscoverSRV.ip,
@@ -253,7 +251,6 @@ const DnsHealth = (props: DnsHealthProps) => {
     const { autoconfig, externalIp, localIp } = dnsCheck;
     if(!autoconfig) return errorColor;
 
-    // TODO: Check for port
     const score = scoreDNSResult(autoconfig.internalDNS, autoconfig.externalDNS, "rec", "opt");
     const ips: (string | null)[] = [localIp, externalIp];
     const matchScore = scoreDNSResult(

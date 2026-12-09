@@ -7,7 +7,7 @@ import { Button, FormControl, Grid, IconButton, List, ListItem,
 import { makeStyles } from 'tss-react/mui';
 import { useTranslation } from 'react-i18next';
 import { Delete, Warning } from '@mui/icons-material';
-import { Forward } from '@/types/users';
+import { Forward, User } from '@/types/users';
 import { ChangeEvent } from '@/types/common';
 
 
@@ -40,11 +40,11 @@ const useStyles = makeStyles()((theme: Theme) => ({
 
 
 type SmtpProps = {
-  user: any; // TODO: Improve
+  user: Partial<User>;
   aliases: string[];
-  forward: Forward;
+  forward: Forward | null;
   forwardError: boolean;
-  handleForwardInput: (field: string) => (e: ChangeEvent) => void
+  handleForwardInput: (field: keyof Forward) => (e: ChangeEvent) => void
   handleAliasEdit: (idx: number) => (event: ChangeEvent) => void
   handleAddAlias: () => void
   handleRemoveAlias: (idx: number) => () => void
@@ -86,7 +86,7 @@ const Smtp = ({ user, aliases, forward, forwardError, handleForwardInput, handle
       <Grid container className={classes.bottom} >
         <TextField
           className={classes.select}
-          value={forward?.forwardType === undefined ? '' : forward.forwardType}
+          value={forward?.forwardType == null ? '' : forward.forwardType}
           label={t('Forward type')}
           onChange={handleForwardInput('forwardType')}
           select

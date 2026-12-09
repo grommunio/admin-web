@@ -1,11 +1,12 @@
 import { URLParams } from "@/actions/types";
 import { PartialWithRequired } from "./common";
 import { SyncPolicy } from "./sync";
+import { Server } from "./servers";
+import { Role } from "./roles";
 
 
 // User status and type have become entangled.
 // Naming of the variable does not even apply to the enum name anymore.
-// TODO: Reassess and rename
 export enum USER_STATUS {
   NORMAL = 0,
   DEACTIVATED = 1,
@@ -70,9 +71,9 @@ export type UserProperties = {
   comment: string;
 
   // This should probably be removed
-  storagequotalimit: number | null,
-  prohibitreceivequota: number | null,
-  prohibitsendquota: number | null,
+  storagequotalimit: number,
+  prohibitreceivequota: number,
+  prohibitsendquota: number,
 }
 
 export type Altname = {
@@ -94,7 +95,7 @@ export type User = BaseUser & {
   domainID: number;
   fetchmail: FetchmailConfig[];
   forward: Forward | null;
-  homeserver: number | null;
+  homeserver: Server | null;
   lang: string;
   ldapID: string | null;
   ldapSyncState: number;
@@ -109,16 +110,15 @@ export type User = BaseUser & {
   privWeb: boolean;
   properties: Partial<UserProperties>;
   publicAddress: boolean;
-  roles: number[];
+  roles: Role[];
   smtp: boolean;
   status: number;
   syncPolicy: Partial<SyncPolicy>;
-  defaultPolicy: Partial<SyncPolicy>;
 };
 
 export type UserListItem = Pick<User, 'ID' | 'domainID' | 'ldapID' | 'properties' | 'status' | 'username' | 'ldapSyncState'>
 
-export type NewUser = Pick<User,
+export type NewUser = Pick<UpdateUser,
   'chat' |
   'homeserver' |
   'lang' |
@@ -128,7 +128,15 @@ export type NewUser = Pick<User,
   'username'
 > & { password?: string };
 
-export type UpdateUser = PartialWithRequired<User, "ID">;
+export type UpdateUser = PartialWithRequired<Omit<User, "properties" | "homeserver"> & {
+  properties: Partial<Omit<UserProperties, "storagequotalimit" | "prohibitreceivequota" | "prohibitsendquota">> & {
+    storagequotalimit?: number | null,
+    prohibitreceivequota?: number | null,
+    prohibitsendquota?: number | null
+  }
+} & {
+  homeserver: number | null;
+}, "ID">;
 
 type LdapUserType = "user" | "contact" | "group";
 export type LdapUser = {

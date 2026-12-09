@@ -49,7 +49,10 @@ const useStyles = makeStyles()((theme: Theme) => ({
 }));
 
 type UserProps = {
-  user: any; // TODO: Improve typing
+  user: {
+    ldapID: string | null;
+    properties: Partial<UserProperties>;
+  }
   handlePropertyChange: (field: keyof UserProperties) => (event: any) => void
 }
 

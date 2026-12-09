@@ -32,7 +32,10 @@ const useStyles = makeStyles()((theme: Theme) => ({
 }));
 
 type ContactProps = {
-  user: any; // TODO: Improve typing
+  user: {
+    properties: Partial<UserProperties>,
+    ldapID: string | null;
+  };
   handlePropertyChange: (field: keyof UserProperties) => (event: any) => void
 } 
 

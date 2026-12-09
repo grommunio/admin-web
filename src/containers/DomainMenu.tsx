@@ -23,7 +23,7 @@ import { fetchDrawerDomain } from '../actions/drawer';
 import { useLocation, useNavigate } from 'react-router';
 import { ChangeEvent, DomainViewProps } from '@/types/common';
 import { useAppDispatch, useAppSelector } from '../store';
-import { CreateParamProperty, CreateParams } from '@/types/defaults';
+import { CreateParamProperty, FlatCreateParams, ICreateParamsResponse } from '@/types/defaults';
 import { Lang } from '@/types/misc';
 import { CSSObject } from 'tss-react';
 
@@ -119,7 +119,7 @@ const DomainMenu = ({ domain }: DomainViewProps) => {
       prohibitreceivequota: 1,
       prohibitsendquota: 1,
     },
-    createParams: {} as any, // TODO: Fix
+    createParams: {} as FlatCreateParams,
     dnsLoading: true,
   });
   const [langs, setLangs] = useState([]);
@@ -133,7 +133,7 @@ const DomainMenu = ({ domain }: DomainViewProps) => {
   const { capabilities } = useAppSelector(state => state.auth);
 
   const fetch = async (domainID: number) => await dispatch(fetchDrawerDomain(domainID));
-  const edit = async (createParams: { user: CreateParams }, domainID: number) =>
+  const edit = async (createParams: ICreateParamsResponse, domainID: number) =>
     await dispatch(editCreateParamsData(createParams, domainID));
   const fetchParams = async (domainID: number | null, params: { domain: number }) => 
     await dispatch(fetchCreateParamsData(domainID, params));
@@ -168,10 +168,11 @@ const DomainMenu = ({ domain }: DomainViewProps) => {
 
   useEffect(() => {
     // Update mask
+    console.log(formatCreateParams(structuredClone(CreateParams)));
     setState({ ...state, ...formatCreateParams(structuredClone(CreateParams)) });
   }, [CreateParams]);
 
-  const handleInput = (field: (keyof CreateParams) | CreateParamProperty) => (event: ChangeEvent) => {
+  const handleInput = (field: (keyof FlatCreateParams) | CreateParamProperty) => (event: ChangeEvent) => {
     setState({
       ...state, 
       createParams: {
@@ -189,7 +190,7 @@ const DomainMenu = ({ domain }: DomainViewProps) => {
     },
   });
 
-  const handleCheckbox = (field: keyof CreateParams) => (e: ChangeEvent) => {
+  const handleCheckbox = (field: keyof FlatCreateParams) => (e: ChangeEvent) => {
     const checked = e.target.checked;
     if(field === "privArchive") {
       setState({
@@ -234,10 +235,10 @@ const DomainMenu = ({ domain }: DomainViewProps) => {
     const { sizeUnits } = state;
     // Convert quotas from selected size unit to KiB
     const quotas = {
-      storagequotalimit: storagequotalimit * 2 ** (10 * sizeUnits.storagequotalimit) || undefined,
-      prohibitreceivequota: prohibitreceivequota * 2
+      storagequotalimit: (storagequotalimit || 0) * 2 ** (10 * sizeUnits.storagequotalimit) || undefined,
+      prohibitreceivequota: (prohibitreceivequota || 0) * 2
         ** (10 * sizeUnits.prohibitreceivequota) || undefined,
-      prohibitsendquota: prohibitsendquota * 2 ** (10 * sizeUnits.prohibitsendquota) || undefined,
+      prohibitsendquota: (prohibitsendquota || 0) * 2 ** (10 * sizeUnits.prohibitsendquota) || undefined,
     };
     edit({
       user: {
