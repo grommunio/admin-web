@@ -4,7 +4,7 @@
 import {
   LDAP_DATA_RECEIVED,
   LDAP_DATA_CLEAR,
-  URLParams,
+  GETUrlParams,
 } from './types';
 import { searchLdap, importUser, sync, syncAll, ldapConfig, updateLdap, deleteLdap, setAuthmgr,
   authmgr, orgLdapConfig, orgSyncAll, updateOrgLdap, deleteOrgLdap } from '../api';
@@ -17,7 +17,7 @@ export function fetchLdapConfig() {
   return defaultDetailsHandler(ldapConfig);
 }
 
-export function updateLdapConfig(config: LdapConfigData, params: {force?: boolean & URLParams }) {
+export function updateLdapConfig(config: LdapConfigData, params: {force?: boolean & GETUrlParams }) {
   return async () => {
     try {
       const resp = await updateLdap(config, params);

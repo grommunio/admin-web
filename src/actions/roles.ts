@@ -7,7 +7,7 @@ import {
   ROLE_DATA_DELETE,
   PERMISSIONS_DATA_RECEIVED,
   ROLES_NEXT_SET,
-  URLParams,
+  GETUrlParams,
 } from './types';
 import { roles, editRole, permissions, addRole, deleteRole, role } from '../api';
 import { defaultDeleteHandler, defaultDetailsHandler, defaultListHandler, defaultPatchHandler,
@@ -17,7 +17,7 @@ import { NewRole, UpdateRole } from '@/types/roles';
 import { ApiError } from '@/types/common';
 
 
-export function fetchRolesData(params: URLParams) {
+export function fetchRolesData(params: GETUrlParams) {
   return async (dispatch: Dispatch) => {
     try {
       const response = await roles(params);

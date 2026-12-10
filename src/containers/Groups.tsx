@@ -26,7 +26,7 @@ import { useAppDispatch, useAppSelector } from '../store';
 import { useTable } from '../hooks/useTable';
 import { GroupListItem } from '@/types/groups';
 import { DomainViewProps } from '@/types/common';
-import { URLParams } from '@/actions/types';
+import { GETUrlParams } from '@/actions/types';
 import { SyncLdapParams } from '@/types/ldap';
 
 
@@ -61,7 +61,7 @@ const Groups = ({ domain }: DomainViewProps) => {
   const context = useContext(CapabilityContext);
   const navigate = useNavigate();
 
-  const fetchTableData = async (domainID: number, params: URLParams) => await dispatch(fetchGroupsData(domainID, params));
+  const fetchTableData = async (domainID: number, params: GETUrlParams) => await dispatch(fetchGroupsData(domainID, params));
   const deleteItem = async (domainID: number, id: number) => await dispatch(deleteGroupData(domainID, id));
   const sync = async (params: SyncLdapParams, domainID: number) => await dispatch(syncLdapUsers(params, domainID));
   const check = async () => await dispatch(checkLdapUsers({ domain: domain.ID }));

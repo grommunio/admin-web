@@ -7,7 +7,7 @@ import {
   SERVERS_DATA_RECEIVED,
   SERVERS_POLICY_RECEIVED,
   SERVER_DNS_CHECK,
-  URLParams,
+  GETUrlParams,
 } from './types';
 import { servers, serverDetails, addServer, editServer, deleteServer, serversPolicy, editServerPolicy, serverDnsCheck, serverUsers, serverDomains } from '../api';
 import { defaultDeleteHandler, defaultDetailsHandler, defaultListHandler, defaultPatchHandler,
@@ -17,7 +17,7 @@ import { NewServer, ServerPolicy, UpdateServer } from '@/types/servers';
 import { ApiError } from '@/types/common';
 
 
-export function fetchServersData(params: URLParams) {
+export function fetchServersData(params: GETUrlParams) {
   return async (dispatch: Dispatch) => {
     try {
       const serversData = await servers(params);

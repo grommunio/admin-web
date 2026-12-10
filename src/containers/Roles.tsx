@@ -33,7 +33,7 @@ import TableViewContainer from '../components/TableViewContainer';
 import SearchTextfield from '../components/SearchTextfield';
 import TableActionGrid from '../components/TableActionGrid';
 import { makeStyles } from 'tss-react/mui';
-import { URLParams } from '@/actions/types';
+import { GETUrlParams } from '@/actions/types';
 import { RoleListItem, RolePermission } from '@/types/roles';
 
 
@@ -56,7 +56,7 @@ const Roles = () => {
     (state) => state.roles
   );
 
-  const fetchTableData = async (params: URLParams) =>
+  const fetchTableData = async (params: GETUrlParams) =>
     dispatch(fetchRolesData(params));
 
   const deleteItem = async (id: number | string) =>

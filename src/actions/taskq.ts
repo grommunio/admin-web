@@ -3,9 +3,9 @@
 
 import { taskq, startTaskq, stopTaskq, taskqStatus, taskDetails, taskDelete, taskCancel } from '../api';
 import { defaultDetailsHandler, defaultListHandler, defaultPatchHandler } from './handlers';
-import { TASK_DATA_RECEIVED, TASK_STATUS_RECEIVED, URLParams } from './types';
+import { TASK_DATA_RECEIVED, TASK_STATUS_RECEIVED, GETUrlParams } from './types';
 
-export function fetchTaskqData(params: URLParams) {
+export function fetchTaskqData(params: GETUrlParams) {
   return defaultListHandler(taskq, TASK_DATA_RECEIVED, params);
 }
 

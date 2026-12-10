@@ -5,7 +5,7 @@ import {
   DBCONF_DATA_RECEIVED,
   DBCONF_SERVICE_DELETE,
   DBCONF_SERVICE_ADD,
-  URLParams,
+  GETUrlParams,
 } from './types';
 import { dbconf, commands, uploadFile, serviceFiles, serviceFile, deleteService, deleteFile,
   editFile, renameService } from '../api';
@@ -14,7 +14,7 @@ import { Dispatch } from 'redux';
 import { ApiError } from '@/types/common';
 
 
-export function fetchDBConfData(params: URLParams) {
+export function fetchDBConfData(params: GETUrlParams) {
   return async (dispatch: Dispatch) => {
     try {
       const servicesData = await dbconf(params);

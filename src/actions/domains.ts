@@ -6,7 +6,7 @@ import {
   DOMAIN_DATA_ADD,
   DOMAIN_NEXT_SET,
   DOMAIN_DATA_DELETE,
-  URLParams,
+  GETUrlParams,
   DRAWER_DOMAINS_REVEICED,
 } from './types';
 import { domains, addDomain, editDomain, deleteDomain, domain, defaultSyncPolicy, dns, drawerDomains, disabledPlugins, editDomainPlugins, dkimKeygen, dkimPublicKey } from '../api';
@@ -16,7 +16,7 @@ import { CreateDomainParams, DeleteDomainProps, NewDomain, UpdateDomain } from '
 import { ApiError } from '@/types/common';
 
 
-export function fetchDomainData(params: URLParams) {
+export function fetchDomainData(params: GETUrlParams) {
   return async (dispatch: Dispatch) => {
     try {
       const domainData = await domains(params);

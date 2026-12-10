@@ -32,7 +32,7 @@ import TableViewContainer from "../components/TableViewContainer";
 import SearchTextfield from "../components/SearchTextfield";
 import TableActionGrid from "../components/TableActionGrid";
 import { makeStyles } from "tss-react/mui";
-import { URLParams } from "@/actions/types";
+import { GETUrlParams } from "@/actions/types";
 import { OrgListItem } from "@/types/orgs";
 
 
@@ -56,7 +56,7 @@ const Orgs = () => {
     (state) => state.orgs
   );
 
-  const fetchTableData = async (params: URLParams) =>
+  const fetchTableData = async (params: GETUrlParams) =>
     dispatch(fetchOrgsData(params));
 
   const deleteItem = async (id: number | string) =>

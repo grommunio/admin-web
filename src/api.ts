@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2020-2026 grommunio GmbH
-import { URLParams } from './actions/types';
+import { GETUrlParams } from './actions/types';
 import store from './store';
+import { ICreateParamsResponse } from './types/defaults';
 import { NewDomain, UpdateDomain } from './types/domains';
 import { NewFolder, UpdateFolder } from './types/folders';
 import { NewGroup, UpdateGroup } from './types/groups';
@@ -263,7 +264,7 @@ export async function drawerDomains() {
   return await get(buildQuery('/domains', { domainType: 0, sort: 'domainname,asc', level: 1, limit: 1000000000 }));
 }
 
-export async function domains(params: URLParams={}) {
+export async function domains(params: GETUrlParams={}) {
   return await get(buildQuery('/system/domains', { ...params, domainType: 0 }));
 }
 
@@ -271,7 +272,7 @@ export async function domain(id: number) {
   return await get('/system/domains/' + id);
 }
 
-export function addDomain(domain: NewDomain, params: URLParams={}) {
+export function addDomain(domain: NewDomain, params: GETUrlParams={}) {
   return async () => {
     return await post(buildQuery('/system/domains', params), domain);
   };
@@ -283,7 +284,7 @@ export function editDomain(domain: UpdateDomain) {
   };
 }
 
-export function deleteDomain(id: number, params: URLParams={}) {
+export function deleteDomain(id: number, params: GETUrlParams={}) {
   return async () => {
     return await yeet(buildQuery('/system/domains/' + id, params));
   };
@@ -327,7 +328,7 @@ export function dkimPublicKey(domainId: number) {
   USERS
 */
 
-export async function allUsers(params: URLParams={}) {
+export async function allUsers(params: GETUrlParams={}) {
   return await get(buildQuery('/system/users', {
     addressType: 0,
     matchProps: 'displayname,smtpaddress',
@@ -336,7 +337,7 @@ export async function allUsers(params: URLParams={}) {
   }));
 }
 
-export async function allContacts(params: URLParams={}) {
+export async function allContacts(params: GETUrlParams={}) {
   return await get(buildQuery('/system/users', {
     status: USER_STATUS.CONTACT,
     matchProps: 'displayname,smtpaddress',
@@ -345,7 +346,7 @@ export async function allContacts(params: URLParams={}) {
   }));
 }
 
-export async function users(domainID: number, params: URLParams={}) {
+export async function users(domainID: number, params: GETUrlParams={}) {
   return await get(buildQuery(
     '/domains/' + domainID + '/users', {
       ...params,
@@ -355,7 +356,7 @@ export async function users(domainID: number, params: URLParams={}) {
     }));
 }
 
-export async function usersPlain(domainID: number, params: URLParams={}) {
+export async function usersPlain(domainID: number, params: GETUrlParams={}) {
   return await get(buildQuery(
     '/domains/' + domainID + '/users', {
       level: 0,
@@ -371,7 +372,7 @@ export function userList() {
   };
 }
 
-export async function contacts(domainID: number, params: URLParams={}) {
+export async function contacts(domainID: number, params: GETUrlParams={}) {
   return await get(buildQuery(
     '/domains/' + domainID + '/users', {
       ...params,
@@ -401,7 +402,7 @@ export function editUser(domainID: number, user: UpdateUser) {
   };
 }
 
-export function deleteUser(domainID: number, id: number, params: URLParams={}) {
+export function deleteUser(domainID: number, id: number, params: GETUrlParams={}) {
   return async () => {
     return await yeet(buildQuery('/domains/' + domainID + '/users/' + id, params));
   };
@@ -481,7 +482,7 @@ export function editUserSendAs(domainID: number, userID: number, sendAs: string[
   };
 }
 
-export function permittedUsers(domainID: number, userID: number, params: URLParams={}) {
+export function permittedUsers(domainID: number, userID: number, params: GETUrlParams={}) {
   return async () => {
     return await get(buildQuery('/domains/' + domainID + '/users/'+ userID + '/storeAccess', params));
   };
@@ -588,7 +589,7 @@ export function ldapConfig() {
   };
 }
 
-export async function updateLdap(config: LdapConfigData, params: { force?: boolean & URLParams }) {
+export async function updateLdap(config: LdapConfigData, params: { force?: boolean & GETUrlParams }) {
   return await put(buildQuery('/system/mconf/ldap', params), config);
 }
 
@@ -658,7 +659,7 @@ export async function deleteOrgLdap(orgID: number) {
   ROLES
 */
 
-export async function roles(params: URLParams={}) {
+export async function roles(params: GETUrlParams={}) {
   return await get(buildQuery('/system/roles', { level: 2 , ...params}));
 }
 
@@ -728,7 +729,7 @@ export function putLicenseCreds(creds: { username: string, password: string }) {
   FOLDERS
 */
 
-export function folderTree(domainID: number, params: URLParams={}) {
+export function folderTree(domainID: number, params: GETUrlParams={}) {
   return async () => {
     return await get(buildQuery('/domains/' + domainID + '/folders/tree', params));
   };
@@ -758,7 +759,7 @@ export async function deleteFolder(domainID: number, id: string, params: { clear
   OWNERS
 */
 
-export async function owners(domainID: number, folderID: string, params: URLParams={}) {
+export async function owners(domainID: number, folderID: string, params: GETUrlParams={}) {
   return await get(buildQuery('/domains/' + domainID + '/folders/' + folderID + '/owners', params));
 }
 
@@ -778,7 +779,7 @@ export async function putFolderPermissions(domainID: number, folderID: string, m
   ORGS
 */
 
-export async function orgs(params: URLParams={}) {
+export async function orgs(params: GETUrlParams={}) {
   return await get(buildQuery('/system/orgs', params));
 }
 
@@ -810,7 +811,7 @@ export function deleteOrg(id: number) {
   SERVERS
 */
 
-export async function servers(params: URLParams={}) {
+export async function servers(params: GETUrlParams={}) {
   return await get(buildQuery('/system/servers', params));
 }
 
@@ -870,7 +871,7 @@ export function serverDnsCheck() {
   LOGS
 */
 
-export function logs(params: URLParams={}) {
+export function logs(params: GETUrlParams={}) {
   return async () => {
     return await get(buildQuery('/system/logs', params));
   };
@@ -900,7 +901,7 @@ export async function grommunioSync(params: FetchSyncParams) {
   GROUPS
 */
 
-export async function groups(domainID: number, params: URLParams={}) {
+export async function groups(domainID: number, params: GETUrlParams={}) {
   return await get(buildQuery('/domains/' + domainID + '/mlists', params));
 }
 
@@ -930,11 +931,11 @@ export async function groupDetails(domainID: number, id: number) {
   DBCONF
 */
 
-export async function dbconf(params: URLParams={}) {
+export async function dbconf(params: GETUrlParams={}) {
   return await get(buildQuery('/system/dbconf/', params));
 }
 
-export async function commands(params: URLParams={}) {
+export async function commands(params: GETUrlParams={}) {
   return await get(buildQuery('/system/dbconf/commands', params));
 }
 
@@ -1020,7 +1021,7 @@ export function requeueMailq(queue: number) {
   TASK-QUEUE
 */
 
-export function taskq(params: URLParams={}) {
+export function taskq(params: GETUrlParams={}) {
   return async () => {
     return await get(buildQuery('/tasq/tasks', params));
   };
@@ -1062,14 +1063,14 @@ export function taskCancel(id: number) {
   };
 }
 
-export function createParams(domainID: number, params: any) {
+export function createParams(domainID: number, params: { domain: number }) {
   const path = '/defaults/createParams' + (domainID ? '/' + domainID : '');
   return async () => {
     return await get(buildQuery(path, params));
   };
 }
 
-export function editCreateParams(data: any, domainID: number | null, params: URLParams) {
+export function editCreateParams(data: ICreateParamsResponse, domainID: number | null, params: GETUrlParams) {
   const path = '/defaults/createParams' + (domainID ? '/' + domainID : '');
   return async () => {
     return await put(buildQuery(path, params), data);

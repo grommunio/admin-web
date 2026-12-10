@@ -19,7 +19,7 @@ import { makeStyles } from 'tss-react/mui';
 import { useTranslation } from 'react-i18next';
 import { useAppDispatch, useAppSelector } from '../store';
 import { ChangeEvent, DomainViewProps } from '@/types/common';
-import { URLParams } from '@/actions/types';
+import { GETUrlParams } from '@/actions/types';
 import { useTable } from '../hooks/useTable';
 import { Folder } from '@/types/folders';
 
@@ -91,7 +91,7 @@ const Folders = ({ domain }: DomainViewProps) => {
   const treeContainer = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
 
-  const fetchTableData = async (domainID: number, params: URLParams) => 
+  const fetchTableData = async (domainID: number, params: GETUrlParams) => 
     await dispatch(fetchFolderTree(domainID, params));
   const deleteItem = async (domainID: number, id: string, params: { clear: boolean }) =>
     await dispatch(deleteFolderData(domainID, id, params));

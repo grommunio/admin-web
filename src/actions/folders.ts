@@ -6,7 +6,7 @@ import {
   FOLDER_DATA_DELETE,
   OWNERS_DATA_RECEIVED,
   FOLDERS_TREE_RECEIVED,
-  URLParams,
+  GETUrlParams,
 } from './types';
 import { folderDetails, addFolder, editFolder, deleteFolder, owners, addOwner,
   putFolderPermissions, deleteOwner, folderTree } from '../api';
@@ -17,7 +17,7 @@ import { BaseUser } from '@/types/users';
 import { ApiError } from '@/types/common';
 
 
-export function fetchFolderTree(domainID: number, params?: URLParams) {
+export function fetchFolderTree(domainID: number, params?: GETUrlParams) {
   return defaultListHandler(folderTree, FOLDERS_TREE_RECEIVED, domainID, params);
 }
 
@@ -59,7 +59,7 @@ export function deleteFolderData(domainID: number, folderID: string, params: { c
   };
 }
 
-export function fetchOwnersData(domainID: number, folderID: string, params?: URLParams) {
+export function fetchOwnersData(domainID: number, folderID: string, params?: GETUrlParams) {
   return defaultListHandler2(owners, OWNERS_DATA_RECEIVED, domainID, folderID, params);
 }
 

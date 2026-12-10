@@ -38,7 +38,7 @@ import AddGlobalContact from "../components/Dialogs/AddGlobalContact";
 import TableActionGrid from "../components/TableActionGrid";
 import DomainDataDelete from "../components/Dialogs/DomainDataDelete";
 import { makeStyles } from "tss-react/mui";
-import { URLParams } from "@/actions/types";
+import { GETUrlParams } from "@/actions/types";
 import { ContactListItem } from "@/types/users";
 import { setDateTimeString } from "../utils";
 
@@ -87,7 +87,7 @@ const GlobalContacts = () => {
 
   const [addingContact, setAddingContact] = useState(false);
 
-  const fetchTableData = async (params: URLParams) =>
+  const fetchTableData = async (params: GETUrlParams) =>
     dispatch(fetchAllContacts(params));
 
   const deleteItem = async (domainID: number, id: number) =>

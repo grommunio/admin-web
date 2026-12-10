@@ -112,7 +112,7 @@ export const USERS_FILTER_STATE = "USERS_FILTER_STATE";
 
 export const VHOST_DATA_RECEIVED = 'VHOST_DATA_RECEIVED';
 
-export type URLParams = {
+export type GETUrlParams = {
   offset?: number,
   limit?: number
   match?: string,

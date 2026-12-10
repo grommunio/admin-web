@@ -9,7 +9,7 @@ import {
   ORPHANS_DELETED,
   USERS_SYNC_RECEIVED,
   USERS_FILTER_STATE,
-  URLParams,
+  GETUrlParams,
 } from './types';
 import { user, allUsers, users, addUser, editUser, editUserRole, deleteUser, defaultDomainSyncPolicy,
   ldapDump, checkLdap, deleteOrphans, userSync, removeUserSync, userList,
@@ -52,7 +52,7 @@ export function fetchUsersData(domainID: number, params: FetchUserParams) {
   };
 }
 
-export function fetchContactsData(domainID: number, params: URLParams) {
+export function fetchContactsData(domainID: number, params: GETUrlParams) {
   return async (dispatch: Dispatch) => {
     try {
       const data = await contacts(domainID, params);
@@ -67,7 +67,7 @@ export function fetchContactsData(domainID: number, params: URLParams) {
   };
 }
 
-export function fetchPlainUsersData(domainID: number, params: { status?: number } & URLParams) {
+export function fetchPlainUsersData(domainID: number, params: { status?: number } & GETUrlParams) {
   return async (dispatch: Dispatch) => {
     try {
       const data = await usersPlain(domainID, params);
@@ -144,7 +144,7 @@ export function fetchOrgUsersData(domain: Domain, params: FetchUserParams) {
   };
 }
 
-export function fetchAllContacts(params: URLParams) {
+export function fetchAllContacts(params: GETUrlParams) {
   return async (dispatch: Dispatch) => {
     try {
       const data = await allContacts(params);

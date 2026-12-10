@@ -30,7 +30,7 @@ import { useAppDispatch, useAppSelector } from "../store";
 import { makeStyles } from "tss-react/mui";
 import { useTable } from "../hooks/useTable";
 import { TaskListItem } from "@/types/tasks";
-import { URLParams } from "@/actions/types";
+import { GETUrlParams } from "@/actions/types";
 
 
 const useStyles = makeStyles()((theme: Theme) => ({
@@ -58,7 +58,7 @@ const TasQ = () => {
   const context = useContext(CapabilityContext);
   const taskq = useAppSelector(state => state.taskq);
 
-  const fetchTableData = async (params: URLParams) =>
+  const fetchTableData = async (params: GETUrlParams) =>
     await dispatch(fetchTaskqData({ limit: 200, ...params }));
 
   const status = async () => await dispatch(fetchTaskqStatus());

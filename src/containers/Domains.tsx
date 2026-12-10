@@ -38,7 +38,7 @@ import TableViewContainer from "../components/TableViewContainer";
 import SearchTextfield from "../components/SearchTextfield";
 import TableActionGrid from "../components/TableActionGrid";
 import { makeStyles } from "tss-react/mui";
-import { URLParams } from "@/actions/types";
+import { GETUrlParams } from "@/actions/types";
 import { ChangeEvent } from "@/types/common";
 import { Domain, DomainListItem } from "@/types/domains";
 
@@ -64,7 +64,7 @@ const Domains = () => {
 
   const [showDeleted, setShowDeleted] = useState<boolean>(false);
 
-  const fetchTableData = async (params: URLParams) =>
+  const fetchTableData = async (params: GETUrlParams) =>
     dispatch(fetchDomainData(params));
 
   const table = useTable<DomainListItem>({

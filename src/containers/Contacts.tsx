@@ -49,7 +49,7 @@ import TableViewContainer from "../components/TableViewContainer";
 import SearchTextfield from "../components/SearchTextfield";
 import TableActionGrid from "../components/TableActionGrid";
 import { makeStyles } from "tss-react/mui";
-import { URLParams } from "@/actions/types";
+import { GETUrlParams } from "@/actions/types";
 import { ContactListItem } from "@/types/users";
 import { DomainViewProps } from "@/types/common";
 import { SyncLdapParams } from "@/types/ldap";
@@ -104,7 +104,7 @@ const Contacts = ({ domain }: DomainViewProps) => {
     addingContact: false,
   });
 
-  const fetchTableData = async (domainID: number, params: URLParams) =>
+  const fetchTableData = async (domainID: number, params: GETUrlParams) =>
     dispatch(fetchContactsData(domainID, params));
 
   const deleteItem = async (domainID: number, id: number) => {
@@ -154,7 +154,7 @@ const Contacts = ({ domain }: DomainViewProps) => {
 
   const handleContactsSync = (importUsers: boolean) => async () => {
     try {
-      const response: any = await sync({ import: importUsers });
+      const response = await sync({ import: importUsers });
 
       if (response?.taskID) {
         setState((prev) => ({

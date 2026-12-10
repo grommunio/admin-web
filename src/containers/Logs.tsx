@@ -31,7 +31,7 @@ import { copyToClipboard, generateFormattedLogLine } from "../utils";
 import { DateTimePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterMoment } from "@mui/x-date-pickers/AdapterMoment";
 import { useAppDispatch, useAppSelector } from "../store";
-import { URLParams } from "@/actions/types";
+import { GETUrlParams } from "@/actions/types";
 import { LogURLParams } from "@/types/logs";
 import { ChangeEvent } from "@/types/common";
 import { Moment } from "moment";
@@ -116,7 +116,7 @@ const Logs = () => {
 
   const nOptions = [100, 500, 1000, 5000];
 
-  const fetch = async (params: URLParams) => await dispatch(fetchLogsData(params));
+  const fetch = async (params: GETUrlParams) => await dispatch(fetchLogsData(params));
   const fetchLog = async (filename: string, params?: LogURLParams) =>
     await dispatch(fetchLogData(filename, { n: 100, ...params }));
 

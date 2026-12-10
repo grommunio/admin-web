@@ -21,7 +21,7 @@ import SearchTextfield from '../components/SearchTextfield';
 import TableActionGrid from '../components/TableActionGrid';
 import { makeStyles } from 'tss-react/mui';
 import { useAppDispatch, useAppSelector } from '../store';
-import { URLParams } from '@/actions/types';
+import { GETUrlParams } from '@/actions/types';
 import { ServerListItem, ServerPolicy } from '@/types/servers';
 import { ChangeEvent } from '@/types/common';
 
@@ -55,7 +55,7 @@ const Servers = () => {
   const { Servers, count, DnsCheck, policy } = useAppSelector(state => state.servers);
   const context = useContext(CapabilityContext);
   const dispatch = useAppDispatch();
-  const fetchTableData = async (params: URLParams) =>
+  const fetchTableData = async (params: GETUrlParams) =>
     dispatch(fetchServersData(params));
 
   const fetchPolicy = async () =>

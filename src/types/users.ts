@@ -1,4 +1,4 @@
-import { URLParams } from "@/actions/types";
+import { GETUrlParams } from "@/actions/types";
 import { PartialWithRequired } from "./common";
 import { SyncPolicy } from "./sync";
 import { Server } from "./servers";
@@ -228,7 +228,7 @@ export type FetchUserParams = {
   status?: number[] | number;
   orgID?: number,
   [x: string]: unknown;
-} & URLParams;
+} & GETUrlParams;
 
 export type UserFolderPermission = {
   name: string;

@@ -5,7 +5,7 @@ import {
   GROUPS_DATA_RECEIVED,
   GROUP_DATA_ADD,
   GROUP_DATA_DELETE,
-  URLParams,
+  GETUrlParams,
 } from './types';
 import { groups, addGroup, editGroup, deleteGroup, groupDetails, user } from '../api';
 import { defaultDeleteHandler, defaultPatchHandler,
@@ -15,7 +15,7 @@ import { ApiError } from '@/types/common';
 import { Dispatch } from 'redux';
 
 
-export function fetchGroupsData(domainID: number, params: URLParams) {
+export function fetchGroupsData(domainID: number, params: GETUrlParams) {
   return async (dispatch: Dispatch) => {
     try {
       const serversData = await groups(domainID, params);

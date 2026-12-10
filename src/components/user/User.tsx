@@ -8,6 +8,7 @@ import world from '../../res/world.json';
 import { Call, Warning } from '@mui/icons-material';
 import Map from './Map';
 import { UserProperties } from '@/types/users';
+import { ChangeEvent } from '@/types/common';
 
 
 const useStyles = makeStyles()((theme: Theme) => ({
@@ -53,7 +54,7 @@ type UserProps = {
     ldapID: string | null;
     properties: Partial<UserProperties>;
   }
-  handlePropertyChange: (field: keyof UserProperties) => (event: any) => void
+  handlePropertyChange: (field: keyof UserProperties) => (event: ChangeEvent) => void
 }
 
 const User = (props: UserProps) => {

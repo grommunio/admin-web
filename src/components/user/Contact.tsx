@@ -6,6 +6,7 @@ import { makeStyles } from 'tss-react/mui';
 import { useTranslation } from 'react-i18next';
 import { Warning } from '@mui/icons-material';
 import { UserProperties } from '@/types/users';
+import { ChangeEvent } from '@/types/common';
 
 
 const useStyles = makeStyles()((theme: Theme) => ({
@@ -36,7 +37,7 @@ type ContactProps = {
     properties: Partial<UserProperties>,
     ldapID: string | null;
   };
-  handlePropertyChange: (field: keyof UserProperties) => (event: any) => void
+  handlePropertyChange: (field: keyof UserProperties) => (event: ChangeEvent) => void
 } 
 
 const Contact = (props: ContactProps) => {

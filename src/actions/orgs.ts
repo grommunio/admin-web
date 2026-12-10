@@ -5,7 +5,7 @@ import {
   ORGS_DATA_RECEIVED,
   ORG_DATA_ADD,
   ORG_DATA_DELETE,
-  URLParams,
+  GETUrlParams,
 } from './types';
 import { orgs, orgDetails, addOrg, editOrg, deleteOrg } from '../api';
 import { defaultDeleteHandler, defaultDetailsHandler,
@@ -14,7 +14,7 @@ import { Dispatch } from 'redux';
 import { NewOrg, UpdateOrg } from '@/types/orgs';
 import { ApiError } from '@/types/common';
 
-export function fetchOrgsData(params: URLParams) {
+export function fetchOrgsData(params: GETUrlParams) {
   return async (dispatch: Dispatch) => {
     try {
       const orgData = await orgs(params);

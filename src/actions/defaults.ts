@@ -3,7 +3,7 @@
 
 import {
   CREATE_PARAMS_DATA_RECEIVED,
-  URLParams,
+  GETUrlParams,
 } from './types';
 import { createParams, editCreateParams } from '../api';
 import { defaultListHandler, defaultPatchHandler } from './handlers';
@@ -17,7 +17,7 @@ export function fetchCreateParamsData(domainID?: number | null, params?: { domai
 export function editCreateParamsData(
   data: ICreateParamsResponse,
   domainID?: number | null,
-  params?: URLParams
+  params?: GETUrlParams
 ) {
   return defaultPatchHandler(editCreateParams, data, domainID, params);
 }
