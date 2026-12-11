@@ -211,7 +211,7 @@ const GlobalContacts = () => {
                       {properties.smtpaddress || ""}
                     </TableCell>
 
-                    <TableCell>{obj.ldapID || ''}</TableCell>
+                    <TableCell id="ldapId">{obj.ldapID || ''}</TableCell>
 
                     <TableCell>{setDateTimeString(properties.creationtime)}</TableCell>
 

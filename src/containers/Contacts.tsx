@@ -328,7 +328,7 @@ const Contacts = ({ domain }: DomainViewProps) => {
                     <TableCell>
                       {properties.smtpaddress || ""}
                     </TableCell>
-                    <TableCell>{obj.ldapID || ''}</TableCell>
+                    <TableCell id="ldapId">{obj.ldapID || ''}</TableCell>
                     <TableCell>{setDateTimeString(properties.creationtime)}</TableCell>
                     <TableCell align="right">
                       {writable && (
