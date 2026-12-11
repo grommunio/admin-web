@@ -130,7 +130,7 @@ const Orgs = () => {
         {t("showingOrgs", { count: orgList.length })}
       </Typography>
 
-      <Paper elevation={1}>
+      <Paper elevation={1} style={{ overflowX: "auto" }}>
         <Table size="small">
           <TableHead>
             <TableRow>

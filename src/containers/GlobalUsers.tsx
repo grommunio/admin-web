@@ -41,6 +41,7 @@ const useStyles = makeStyles()((theme: Theme) => ({
   tablePaper: {
     margin: theme.spacing(3, 2, 3, 2),
     borderRadius: 6,
+    overflowX: "auto",
   },
   circularProgress: {
     margin: theme.spacing(1, 0, 1, 0),
@@ -179,7 +180,7 @@ const GlobalUsers = () => {
     }
   }, { normal: 0, group: 0, shared: 0 });
 
-  const lgDownBreakpoint = useMediaQuery(theme => theme.breakpoints.down('lg'));
+  const mdDownBreakpoint = useMediaQuery(theme => theme.breakpoints.down('md'));
 
   return (
     <TableViewContainer
@@ -248,7 +249,7 @@ const GlobalUsers = () => {
         {` (${userCounts.normal} ${t("normal")}, ${userCounts.group} ${t("groups")}, ${userCounts.shared} ${t("shared")})`}
       </Typography>
       <Paper className={classes.tablePaper} elevation={1}>
-        {!lgDownBreakpoint &&
+        {!mdDownBreakpoint &&
           <Table size="small">
             <TableHead>
               <TableRow>
@@ -290,7 +291,7 @@ const GlobalUsers = () => {
                       {obj.status === USER_STATUS.DEACTIVATED && ` (${t("Deactivated")})`}
                     </TableCell>
                     <TableCell>{properties.displayname}</TableCell>
-                    <TableCell>
+                    <TableCell style={{ maxWidth: 200 }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                         {obj.ldapID && obj.ldapSyncState === 2 &&
                           <Tooltip placement='left' title={t("Failed to sync user during the previous LDAP sync")}>
@@ -316,7 +317,7 @@ const GlobalUsers = () => {
               })}
             </TableBody>
           </Table>}
-        {lgDownBreakpoint &&
+        {mdDownBreakpoint &&
           <List>
             {Users.map((obj: UserListItem, idx: number) => 
               <ListItemButton

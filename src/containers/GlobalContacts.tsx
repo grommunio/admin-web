@@ -47,6 +47,7 @@ const useStyles = makeStyles()((theme: Theme) => ({
   tablePaper: {
     margin: theme.spacing(3, 2, 3, 2),
     borderRadius: 6,
+    overflowX: "auto",
   },
   circularProgress: {
     margin: theme.spacing(1, 0, 1, 0),
@@ -128,8 +129,8 @@ const GlobalContacts = () => {
   const handleContactClose = () => setAddingContact(false);
   const handleContactSuccess = () => setAddingContact(false);
 
-  const lgDownBreakpoint = useMediaQuery((theme: Theme) =>
-    theme.breakpoints.down("lg")
+  const mdDownBreakpoint = useMediaQuery((theme: Theme) =>
+    theme.breakpoints.down("md")
   );
 
   return (
@@ -165,7 +166,7 @@ const GlobalContacts = () => {
       </Typography>
 
       <Paper className={classes.tablePaper} elevation={1}>
-        {!lgDownBreakpoint && (
+        {!mdDownBreakpoint && (
           <Table size="small">
             <TableHead>
               <TableRow>
@@ -234,7 +235,7 @@ const GlobalContacts = () => {
           </Table>
         )}
 
-        {lgDownBreakpoint && (
+        {mdDownBreakpoint && (
           <List>
             {userList.map((obj: ContactListItem) => (
               <ListItemButton

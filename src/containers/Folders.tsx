@@ -28,6 +28,7 @@ const useStyles = makeStyles()((theme: Theme) => ({
   tablePaper: {
     margin: theme.spacing(1, 2, 3, 2),
     borderRadius: 6,
+    overflowX: "auto",
   },
   circularProgress: {
     margin: theme.spacing(1, 0, 1, 0),

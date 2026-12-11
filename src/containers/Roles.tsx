@@ -134,7 +134,7 @@ const Roles = () => {
         {t("showingRoles", { count: roleList.length })}
       </Typography>
 
-      <Paper elevation={1}>
+      <Paper elevation={1} style={{ overflowX: "auto" }}>
         <Table size="small">
           <TableHead>
             <TableRow>

@@ -40,6 +40,7 @@ const useStyles = makeStyles()((theme: Theme) => ({
   tablePaper: {
     margin: theme.spacing(3, 2, 3, 2),
     borderRadius: 6,
+    overflowX: "auto",
   },
   circularProgress: {
     margin: theme.spacing(1, 0, 1, 0),
@@ -244,7 +245,7 @@ const Users = ({ domain }: DomainViewProps) => {
     }
   }, { normal: 0, group: 0, shared: 0 });
 
-  const lgDownBreakpoint = useMediaQuery(theme => theme.breakpoints.down('lg'));
+  const mdDownBreakpoint = useMediaQuery(theme => theme.breakpoints.down('md'));
 
   return (
     <TableViewContainer
@@ -360,7 +361,7 @@ const Users = ({ domain }: DomainViewProps) => {
         {` (${userCounts.normal} ${t("normal")}, ${userCounts.shared} ${t("shared")})`}
       </Typography>
       <Paper className={classes.tablePaper} elevation={1}>
-        {!lgDownBreakpoint &&
+        {!mdDownBreakpoint &&
           <Table size="small">
             <TableHead>
               <TableRow>
@@ -436,7 +437,7 @@ const Users = ({ domain }: DomainViewProps) => {
               })}
             </TableBody>
           </Table>}
-        {lgDownBreakpoint &&
+        {mdDownBreakpoint &&
           <List>
             {Users.map((obj: UserListItem, idx: number) => 
               <ListItemButton

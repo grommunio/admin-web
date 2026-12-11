@@ -124,8 +124,8 @@ const Domains = () => {
     { label: "Maximum users", value: "maxUser" },
   ];
 
-  const lgDownBreakpoint = useMediaQuery((theme: Theme) =>
-    theme.breakpoints.down("lg")
+  const mdDownBreakpoint = useMediaQuery((theme: Theme) =>
+    theme.breakpoints.down("md")
   );
 
   return (
@@ -172,7 +172,7 @@ const Domains = () => {
       </Typography>
 
       <Paper elevation={1}>
-        {!lgDownBreakpoint && (
+        {!mdDownBreakpoint && (
           <Table size="small">
             <TableHead>
               <TableRow>
@@ -230,7 +230,7 @@ const Domains = () => {
           </Table>
         )}
 
-        {lgDownBreakpoint && (
+        {mdDownBreakpoint && (
           <List>
             {filteredDomains.map((obj: Domain) => (
               <ListItemButton
