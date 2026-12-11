@@ -198,10 +198,7 @@ const Contacts = ({ domain }: DomainViewProps) => {
 
   const onScroll = () => handleScroll(Users, count);
 
-  const lgUpHidden = useMediaQuery((theme: Theme) =>
-    theme.breakpoints.up("lg")
-  );
-  const lgDownHidden = useMediaQuery((theme: Theme) =>
+  const lgDownBreakpoint = useMediaQuery((theme: Theme) =>
     theme.breakpoints.down("lg")
   );
 
@@ -290,7 +287,7 @@ const Contacts = ({ domain }: DomainViewProps) => {
       </Typography>
 
       <Paper className={classes.tablePaper} elevation={1}>
-        {!lgDownHidden && (
+        {!lgDownBreakpoint && (
           <Table size="small">
             <TableHead>
               <TableRow>
@@ -349,7 +346,7 @@ const Contacts = ({ domain }: DomainViewProps) => {
           </Table>
         )}
 
-        {!lgUpHidden && (
+        {lgDownBreakpoint && (
           <List>
             {Users.map((obj: ContactListItem) => (
               <ListItemButton

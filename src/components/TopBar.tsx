@@ -221,18 +221,17 @@ const TopBar = () => {
   const licenseVisible = context.includes(SYSTEM_ADMIN_WRITE);
   const sysAdmRead = context.includes(SYSTEM_ADMIN_READ);
 
-  const lgUpHidden = useMediaQuery(theme => theme.breakpoints.up('lg'));
-  const lgDownHidden = useMediaQuery(theme => theme.breakpoints.down('lg'));
+  const lgDownBreakpoint = useMediaQuery(theme => theme.breakpoints.down('lg'));
   const mdDownHidden = useMediaQuery(theme => theme.breakpoints.down('md'));
   
   return (
     <AppBar color='inherit' position="fixed" className={classes.appbar}>
       <Toolbar className={drawer.expanded ? classes.toolbarExpanded : classes.toolbarCollapsed}>
-        {!lgUpHidden &&
+        {lgDownBreakpoint &&
           <IconButton sx={{ display: { lg: 'none', md: 'block' } }}  color="inherit" onClick={handleMenuToggle} size="large">
             <Burger className={classes.burger}/>
           </IconButton>}
-        {!lgDownHidden &&
+        {!lgDownBreakpoint &&
           <IconButton color="inherit" onClick={handleDrawerExpansion} size="large">
             {drawer.expanded ?
               <KeyboardArrowLeft className={classes.burger} /> :

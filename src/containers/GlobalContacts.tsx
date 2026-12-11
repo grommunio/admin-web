@@ -128,10 +128,7 @@ const GlobalContacts = () => {
   const handleContactClose = () => setAddingContact(false);
   const handleContactSuccess = () => setAddingContact(false);
 
-  const lgUpHidden = useMediaQuery((theme: Theme) =>
-    theme.breakpoints.up("lg")
-  );
-  const lgDownHidden = useMediaQuery((theme: Theme) =>
+  const lgDownBreakpoint = useMediaQuery((theme: Theme) =>
     theme.breakpoints.down("lg")
   );
 
@@ -168,7 +165,7 @@ const GlobalContacts = () => {
       </Typography>
 
       <Paper className={classes.tablePaper} elevation={1}>
-        {!lgDownHidden && (
+        {!lgDownBreakpoint && (
           <Table size="small">
             <TableHead>
               <TableRow>
@@ -237,7 +234,7 @@ const GlobalContacts = () => {
           </Table>
         )}
 
-        {!lgUpHidden && (
+        {lgDownBreakpoint && (
           <List>
             {userList.map((obj: ContactListItem) => (
               <ListItemButton

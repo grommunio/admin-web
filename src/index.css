@@ -186,3 +186,11 @@ pre code {
 .MuiTablePagination-toolbar {
   background-image: none;
 }
+
+#ldapId {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 0px;
+  margin: 0px;
+}

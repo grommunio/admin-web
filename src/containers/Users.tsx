@@ -244,8 +244,7 @@ const Users = ({ domain }: DomainViewProps) => {
     }
   }, { normal: 0, group: 0, shared: 0 });
 
-  const lgUpHidden = useMediaQuery(theme => theme.breakpoints.up('lg'));
-  const lgDownHidden = useMediaQuery(theme => theme.breakpoints.down('lg'));
+  const lgDownBreakpoint = useMediaQuery(theme => theme.breakpoints.down('lg'));
 
   return (
     <TableViewContainer
@@ -361,7 +360,7 @@ const Users = ({ domain }: DomainViewProps) => {
         {` (${userCounts.normal} ${t("normal")}, ${userCounts.shared} ${t("shared")})`}
       </Typography>
       <Paper className={classes.tablePaper} elevation={1}>
-        {!lgDownHidden &&
+        {!lgDownBreakpoint &&
           <Table size="small">
             <TableHead>
               <TableRow>
@@ -408,7 +407,7 @@ const Users = ({ domain }: DomainViewProps) => {
                     </TableCell>
                     <TableCell>{properties.displayname}</TableCell>
                     <TableCell>
-                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <div id="ldapId" style={{ display: "flex", alignItems: "center", gap: 8 }}>
                         {obj.ldapID && obj.ldapSyncState === 2 &&
                           <Tooltip placement='left' title={t("Failed to sync user during the previous LDAP sync")}>
                             <WarningAmber fontSize='small' color='warning'/>
@@ -437,7 +436,7 @@ const Users = ({ domain }: DomainViewProps) => {
               })}
             </TableBody>
           </Table>}
-        {!lgUpHidden &&
+        {lgDownBreakpoint &&
           <List>
             {Users.map((obj: UserListItem, idx: number) => 
               <ListItemButton

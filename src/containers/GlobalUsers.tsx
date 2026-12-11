@@ -179,8 +179,7 @@ const GlobalUsers = () => {
     }
   }, { normal: 0, group: 0, shared: 0 });
 
-  const lgUpHidden = useMediaQuery(theme => theme.breakpoints.up('lg'));
-  const lgDownHidden = useMediaQuery(theme => theme.breakpoints.down('lg'));
+  const lgDownBreakpoint = useMediaQuery(theme => theme.breakpoints.down('lg'));
 
   return (
     <TableViewContainer
@@ -249,7 +248,7 @@ const GlobalUsers = () => {
         {` (${userCounts.normal} ${t("normal")}, ${userCounts.group} ${t("groups")}, ${userCounts.shared} ${t("shared")})`}
       </Typography>
       <Paper className={classes.tablePaper} elevation={1}>
-        {!lgDownHidden &&
+        {!lgDownBreakpoint &&
           <Table size="small">
             <TableHead>
               <TableRow>
@@ -303,7 +302,7 @@ const GlobalUsers = () => {
                             <CheckCircleOutlineOutlined fontSize='small' color='success'/>
                           </Tooltip>
                         }
-                        {obj.ldapID || ''}
+                        <p id="ldapId">{obj.ldapID || ''}</p>
                       </div>
                     </TableCell>
                     <TableCell>{setDateTimeString(properties.creationtime)}</TableCell>
@@ -317,7 +316,7 @@ const GlobalUsers = () => {
               })}
             </TableBody>
           </Table>}
-        {!lgUpHidden &&
+        {lgDownBreakpoint &&
           <List>
             {Users.map((obj: UserListItem, idx: number) => 
               <ListItemButton
