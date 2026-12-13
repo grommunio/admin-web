@@ -22,6 +22,10 @@ function OofEditor({ editorRef, initialValue, disabled }: OofEditorProps) {
   const { i18n } = useTranslation();
   const context = useContext(ColorModeContext);
   const darkMode = context.mode === "dark";
+  // TinyMCE ships de-DE and en-US, not gsw-CH or rm-CH.
+  const editorLanguage = i18n.language === "gsw-CH" ? "de-DE"
+    : i18n.language === "rm-CH" ? "en-US"
+    : i18n.language;
 
   if(!editorRef) return null;
 
@@ -39,7 +43,7 @@ function OofEditor({ editorRef, initialValue, disabled }: OofEditorProps) {
           editor.on('PastePreProcess', e => { e.content = sanitizeHtml(e.content); });
         },
         plugins: "autolink directionality image link emoticons media charmap anchor lists advlist quickbars searchreplace visualchars table",
-        language: i18n.language,
+        language: editorLanguage,
         delta_height: 1,
         quickbars_insert_toolbar: false,
         link_assume_external_targets: true,
