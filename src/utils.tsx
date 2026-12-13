@@ -83,8 +83,10 @@ export function getStringAfterLastSlash(): string {
 const momentLocales = import.meta.glob('/node_modules/moment/dist/locale/*.js');
 
 export async function setMomentLocale(lang: string) {
+  // gsw-CH has no moment locale. de-ch keeps Swiss date order and German month names.
   // e.g. zh-cn, then zh
-  const candidates = [lang.toLowerCase(), lang.slice(0, 2).toLowerCase()];
+  const requested = lang === "gsw-CH" ? "de-ch" : lang;
+  const candidates = [requested.toLowerCase(), requested.slice(0, 2).toLowerCase()];
   const locale = candidates.find(l => `/node_modules/moment/dist/locale/${l}.js` in momentLocales);
   if (locale) {
     await momentLocales[`/node_modules/moment/dist/locale/${locale}.js`]();
@@ -298,6 +300,7 @@ export function getLangs(): KeyValuePair<string>[] {
     { key: 'es-ES', value: 'es_ES: Español' },
     { key: 'fi-FI', value: 'fi_FI: Suomi' },
     { key: 'fr-FR', value: 'fr_FR: Français' },
+    { key: 'gsw-CH', value: 'gsw_CH: Schwiizertüütsch' },
     { key: 'hu-HU', value: 'hu_HU: Magyar' },
     { key: 'it-IT', value: 'it_IT: Italiano' },
     { key: 'ja-JP', value: 'ja_JP: 日本語' },
@@ -305,6 +308,7 @@ export function getLangs(): KeyValuePair<string>[] {
     { key: 'nl-NL', value: 'nl_NL: Nederlands' },
     { key: 'pl-PL', value: 'pl_PL: Polski' },
     { key: 'pt-PT', value: 'pt_PT: Português europeu' },
+    { key: 'rm-CH', value: 'rm_CH: Rumantsch Grischun' },
     { key: 'ru-RU', value: 'ru_RU: русский' },
     { key: 'sl-SL', value: 'sl_SL: slovenščina' },
     { key: 'tr-TR', value: 'tr_TR: Türkçe' },
